@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Our first year</title>
-<meta name="claude:search" content="A short interactive love story played with two dots on a plain white screen. Pick a colour, then drag, hold, tap and choose your way through a year together, ending with a letter and a set of photos. An anniversary choose-your-own-adventure game. Rough draft with sample text and drawings.">
+<meta name="claude:search" content="A playable scrapbook love story. Pick a marker, then drag cut-out faces, hold, tap and choose your way through a year together, on a paper desk with taped photos, sticky notes, ticket stubs and huge black lettering. Ends with a handwritten letter, funny totals and a table of photos. An anniversary choose-your-own-adventure game. Rough draft with sample text and drawings.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75,900;100,500&family=DM+Mono:wght@500&family=Nanum+Pen+Script&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
 <main id="game">
-  <div class="top"><h1 id="say" aria-live="polite"></h1><button id="go" class="go" hidden></button></div>
+  <div id="scraps" aria-hidden="true"></div>
+  <div class="top"><h1 id="title"></h1><p id="say" aria-live="polite"></p><button id="go" class="go" hidden></button></div>
   <div id="stage"></div>
-  <p id="draft">Rough draft. The story and drawings are samples.</p>
+  <p id="draft">Rough draft. The story and pictures are samples.</p>
 </main>
 <div id="end" hidden></div>
 <nav aria-label="Story"><button id="back">Back</button><div id="line" role="img"><i class="me"></i><i class="you"></i></div><button id="sound" aria-pressed="true">Sound on</button><button id="skip">Skip</button></nav>
-<div id="flood" aria-hidden="true"></div>
+<div id="flood" hidden aria-hidden="true"></div>
 <script src="content.js"></script><script src="art.js"></script><script src="app.js"></script></body></html>

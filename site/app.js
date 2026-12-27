@@ -1,15 +1,14 @@
 {
 const C=CONTENT,$=i=>document.getElementById(i),stage=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"']/g,m=>`&#${m.charCodeAt()};`),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
-const COLOURS=[['Tangerine','#ff6b1a','#161616'],['Cobalt','#2f5bff','#fff'],['Yellow','#ffc60a','#161616'],['Green','#22b45e','#161616']];
-const NIGHT=['film','rain'];
+const COLOURS=[['Orange','#ff5a1f','#1d1d1a','#ffd77a'],['Blue','#1f6bff','#fff'],['Yellow','#ffd91a','#1d1d1a'],['Green','#14b850','#1d1d1a']];
 
 /* ---------- state ---------- */
 let S={i:0,col:0,pick:{}},mute=false,run=0,W=800,busy=false;const H=400;
 try{const o=JSON.parse(localStorage.getItem('two-dots'));if(o&&o.pick&&o.i>=0)S=o}catch{}
 const save=()=>{try{localStorage.setItem('two-dots',JSON.stringify(S))}catch{}};
 const steps=()=>['pick','meet','date',S.pick.date||'coffee','rain','trip','friday',S.pick.friday=='cook'&&'cook','noodle','pile','hold','end'].filter(Boolean);
-const paint=()=>{const s=document.documentElement.style,k=COLOURS[S.col]||COLOURS[0];s.setProperty('--you',k[1]);s.setProperty('--eye',k[2])};
+const paint=()=>{const s=document.documentElement.style,k=COLOURS[S.col]||COLOURS[0];s.setProperty('--you',k[1]);s.setProperty('--eye',k[2]);k[3]?s.setProperty('--tint',k[3]):s.removeProperty('--tint')};
 
 /* ---------- small tools ---------- */
 let ac;const blip=(f=440,d=.14)=>{if(mute)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.25,ac.currentTime+d);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
@@ -20,8 +19,15 @@ const NS='http://www.w3.org/2000/svg';let root;
 const board=()=>{stage.innerHTML='';root=document.createElementNS(NS,'svg');W=H*stage.clientWidth/Math.max(1,stage.clientHeight);root.setAttribute('viewBox',`0 0 ${W} ${H}`);stage.append(root);return root};
 const add=(html,to=root)=>{const g=document.createElementNS(NS,'g');g.innerHTML=html;to.append(g);return g};
 const at=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse());return[q.x,q.y]};
-const dot=(who,x,y,r=36,to)=>{const g=add(`<g class="${who}"><circle class="${who}-f" r="${r}"/><g class="eyes"><ellipse class="eye" cx="${-r*.26}" rx="${r*.11}" ry="${r*.19}"/><ellipse class="eye" cx="${r*.26}" rx="${r*.11}" ry="${r*.19}"/></g></g>`,to),eyes=g.querySelector('.eyes');
-  const o={g,x,y,r,s:1,put(nx=o.x,ny=o.y,s=o.s){o.x=nx;o.y=ny;o.s=s;g.setAttribute('transform',`translate(${nx} ${ny}) scale(${s})`);return o},look(tx,ty){const a=Math.atan2(ty-o.y,tx-o.x);eyes.setAttribute('transform',`translate(${Math.cos(a)*r*.3} ${Math.sin(a)*r*.3})`);return o}};return o.put()};
+// Cut-out heads. A real photo in CONTENT.faces replaces the drawing.
+const RING='M-38 8C-46-30-14-52 14-45S52-10 43 17 10 52-15 45-44 26-35-8';
+const HEAD=who=>{const f=C.faces&&C.faces[who],ring=`<path d="${RING}" fill="none" stroke="${who=='you'?'var(--you)':'var(--ink)'}" stroke-width="5.5" stroke-linecap="round"/>`;
+  if(f)return`<circle cx="2" cy="4" r="41" fill="#0002"/><circle r="41" fill="#fff"/><clipPath id="f-${who}"><circle r="37"/></clipPath><image href="${esc(f)}" x="-37" y="-37" width="74" height="74" preserveAspectRatio="xMidYMid slice" clip-path="url(#f-${who})"/>${ring}<g class="eyes"></g>`;
+  const eyes='<g class="eyes"><ellipse class="eye" cx="-9" cy="5" rx="3.4" ry="4.6"/><ellipse class="eye" cx="9" cy="5" rx="3.4" ry="4.6"/></g><path d="M-8 18q8 8 16 0" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>';
+  return who=='you'?`<path d="M-34 38Q-38-36 0-36T34 38z" fill="#0002" stroke="#0002" stroke-width="5" stroke-linejoin="round" transform="translate(2 3)"/><path d="M-34 38Q-38-36 0-36T34 38z" fill="var(--ink)" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/><ellipse cy="5" rx="22" ry="26" fill="#d6d6d0"/><path d="M-24 6q-2-35 24-35T24 6Q8-1 0-15-8-1-24 6z" fill="var(--ink)"/>${eyes}${ring}`
+  :`<circle cx="2" cy="4" r="41" fill="#0002"/><circle r="41" fill="#fff"/><circle cx="-26" cy="7" r="6" fill="#bdbdb6"/><circle cx="26" cy="7" r="6" fill="#bdbdb6"/><ellipse cy="5" rx="26" ry="28" fill="#d6d6d0"/><path d="M-29 3q-4-37 28-37T29 3l-6-12q-20 4-31-6-5 11-14 10z" fill="var(--ink)"/>${eyes}${ring}`};
+const dot=(who,x,y,r=36,to)=>{const g=add(`<g class="${who}"><circle class="${who}-f" r="${r}" fill="transparent"/><g transform="scale(${r/36})">${HEAD(who)}</g></g>`,to),eyes=g.querySelector('.eyes');
+  const o={g,x,y,r,s:1,put(nx=o.x,ny=o.y,s=o.s){o.x=nx;o.y=ny;o.s=s;g.setAttribute('transform',`translate(${nx} ${ny}) scale(${s})`);return o},look(tx,ty){const a=Math.atan2(ty-o.y,tx-o.x);eyes.setAttribute('transform',`translate(${Math.cos(a)*5} ${Math.sin(a)*4})`);return o}};return o.put()};
 const name=(el,label,cls)=>{el.classList.add(cls);el.setAttribute('tabindex',0);el.setAttribute('role','button');el.setAttribute('aria-label',label)};
 // Drag with a finger, a mouse or the arrow keys
 const drag=(el,label,get,move,end=()=>{})=>{name(el,label+'. Use the arrow keys to move.','grab');let off=null;
@@ -36,20 +42,24 @@ const win=(text,label)=>{say(text);tune();const b=$('go');b.textContent=label;b.
 const confetti=(x,y)=>{if(calm)return;for(let i=0;i<14;i++){const a=i/14*6.28,g=add(`<circle r="${4+i%3*2}" fill="${i%2?'var(--you)':'var(--ink)'}"/>`);g.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x+Math.cos(a)*110}px,${y+Math.sin(a)*110}px) scale(0)`}],{duration:750,easing:'cubic-bezier(.1,.8,.4,1)'}).onfinish=()=>g.remove()}};
 
 /* ---------- moving between chapters ---------- */
-const flood=async fn=>{if(busy)return;busy=true;const f=$('flood'),o=(a,b,m)=>{f.animate([{clipPath:a},{clipPath:b}],{duration:m,easing:'ease-in-out',fill:'forwards'});return new Promise(r=>setTimeout(r,m))};
-  try{if(!calm)await o('circle(0% at 50% 60%)','circle(125% at 50% 60%)',420);fn()}finally{busy=false}
-  if(!calm)o('circle(125% at 50% 60%)','circle(0% at 50% 60%)',420)};
+const flood=async fn=>{if(busy)return;busy=true;const f=$('flood');f.hidden=false;const o=(a,b,m,e)=>{f.animate([{transform:`translateY(${a}) rotate(-3deg)`},{transform:`translateY(${b}) rotate(-3deg)`}],{duration:m,easing:e,fill:'forwards'});return new Promise(r=>setTimeout(r,m))};
+  try{if(!calm)await o('125%','0%',380,'cubic-bezier(.3,0,.2,1)');fn()}finally{busy=false}
+  if(!calm)await o('0%','-125%',420,'cubic-bezier(.6,0,.8,.6)');if(!busy)f.hidden=true};
 const go=i=>flood(()=>{S.i=clamp(i,0,steps().length-1);save();show()});
 const show=()=>{run++;paint();const all=steps();S.i=clamp(S.i,0,all.length-1);const k=all[S.i],end=k=='end';
-  document.body.classList.toggle('night',NIGHT.includes(k));$('go').hidden=true;$('game').hidden=end;$('end').hidden=!end;$('draft').hidden=!C.draft||k!='pick';
+  $('go').hidden=true;$('game').hidden=end;$('end').hidden=!end;$('draft').hidden=!C.draft||k!='pick';
   $('line').style.setProperty('--p',S.i/(all.length-1));$('line').setAttribute('aria-label',`Chapter ${S.i+1} of ${all.length}`);
-  $('back').disabled=!S.i;$('skip').hidden=end||k=='pick';scrollTo(0,0);if(!end)say(C[k].say);SCENE[k](C[k])};
-const choose=(key,options)=>{stage.innerHTML='<div class="choose">'+options.map((o,i)=>`<button data-i="${i}">${ICON[o.id]}${esc(o.label)}</button>`).join('')+'</div>';
+  $('back').disabled=!S.i;$('skip').hidden=end||k=='pick';scrollTo(0,0);$('title').textContent=end?'':C[k].title;if(!end)say(C[k].say);scraps(end?[]:C.scraps[k]||[]);SCENE[k](C[k])};
+// Loose paper on the desk
+const slide=e=>{let q=null;e.addEventListener('pointerdown',v=>{q=[v.clientX-(e.dx||0),v.clientY-(e.dy||0)];e.setPointerCapture(v.pointerId);e.classList.add('up');v.preventDefault()});e.addEventListener('pointermove',v=>{if(q){e.dx=v.clientX-q[0];e.dy=v.clientY-q[1];e.style.translate=`${e.dx}px ${e.dy}px`}});const u=()=>{q=null;e.classList.remove('up')};e.addEventListener('pointerup',u);e.addEventListener('pointercancel',u)};
+const print=(o,i)=>`<i class="tape"></i>${pic(o)}<span>${esc(when(i))}</span>`;
+const scraps=list=>{$('scraps').innerHTML='';list.forEach(([kind,v,x,y,r])=>{const e=document.createElement('div');e.className='scrap '+kind;e.style.cssText=`left:${x}%;top:${y}%;rotate:${r}deg`;e.innerHTML=kind=='photo'?print(C.months[v],v):esc(v);slide(e);$('scraps').append(e)})};
+const choose=(key,options)=>{stage.innerHTML='<div class="choose">'+options.map((o,i)=>`<button data-i="${i}"><i class="tape"></i>${ICON[o.id]}<span>${esc(o.label)}</span></button>`).join('')+'</div>';
   stage.firstChild.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;S.pick[key]=options[b.dataset.i].id;blip(600);go(S.i+1)}};
 
 /* ---------- chapters ---------- */
 const SCENE={
-pick(){stage.innerHTML='<div class="picks">'+COLOURS.map((k,i)=>`<button data-i="${i}"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="${k[1]}"/><g fill="${k[2]}"><ellipse class="eye" cx="-12" rx="5" ry="9" style="animation-delay:-${i*.9}s"/><ellipse class="eye" cx="12" rx="5" ry="9" style="animation-delay:-${i*.9}s"/></g></svg>${k[0]}</button>`).join('')+'</div>';
+pick(){stage.innerHTML='<div class="picks">'+COLOURS.map((k,i)=>`<button data-i="${i}" style="--c:${k[1]};--t:${[-7,4,-3,8][i]}deg"><svg viewBox="0 0 80 230" aria-hidden="true"><path d="M31 8 50 2v30H31z" fill="${k[1]}"/><path d="M27 30h27l8 34H19z" fill="#1d1d1a"/><rect x="14" y="62" width="53" height="150" rx="5" fill="#fff"/><rect x="14" y="84" width="53" height="96" fill="${k[1]}"/><rect x="14" y="204" width="53" height="22" rx="5" fill="${k[1]}"/><rect x="56" y="62" width="11" height="164" fill="#0002"/></svg><span>${k[0]}</span></button>`).join('')+'</div>';
   stage.firstChild.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;S={i:0,col:+b.dataset.i,pick:{}};paint();tune();go(1)}},
 
 meet(t){board();const me=dot('me',W-64,200),you=dot('you',60,200),far=me.x-you.x,txt=add(`<text text-anchor="middle"></text>`).firstChild;let over=false;
@@ -72,15 +82,15 @@ coffee(t){board();const x=W/2;let lv=0,on=false,over=false;
   loop((d,n)=>{if(on){lv+=d*.36;if(Math.random()<.2)blip(200+lv*400,.05);if(lv>1.04)fin(t.spill)}g.querySelector('#lv').setAttribute('y',320-lv*190+(on?Math.sin(n*30)*1.5:0));const ly=320-lv*190;me.look(x,ly);you.look(x,ly);if(over)[me,you].forEach((o,i)=>o.put(o.x,352-Math.abs(Math.sin(n*4+i))*12))})},
 
 film(t){board();let x=W/2,n=0,caught=0,wait=0,over=false,bits=[];
-  add(`<rect x="${W/2-120}" y="0" width="240" height="96" rx="8" fill="var(--soft)"/><path d="M${W/2-12} 28v40l36-20z" fill="var(--ink)"/>`);
-  const layer=add(''),b=add(`<g></g><path d="M-58 0H58L44 76H-44z" fill="var(--you)"/><path d="M-20 0-15 76M20 0 15 76" stroke="var(--bg)" stroke-width="8"/><rect x="-24" y="16" width="48" height="42" rx="21" fill="var(--bg)"/><text y="44" text-anchor="middle" font-size="20">0</text>`),num=b.querySelector('text');
+  add(`<rect x="${W/2-120}" y="0" width="240" height="96" rx="8" fill="var(--ink)"/><path d="M${W/2-12} 28v40l36-20z" fill="#fff"/>`);
+  const layer=add(''),b=add(`<g></g><path d="M-58 0H58L44 76H-44z" fill="var(--you)" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/><path d="M-20 0-15 76M20 0 15 76" stroke="var(--bg)" stroke-width="8"/><rect x="-24" y="16" width="48" height="42" rx="21" fill="var(--bg)"/><text y="44" text-anchor="middle" class="n">0</text>`),num=b.querySelector('text');
   const me=dot('me',-34,-20,24,b.firstElementChild),you=dot('you',34,-20,24,b.firstElementChild),put=()=>b.setAttribute('transform',`translate(${x} 312)`);put();
   drag(b,'Popcorn bucket',()=>[x,312],a=>{x=clamp(a,62,W-62);put()});
-  loop((d,s)=>{if(over)return;wait-=d;if(wait<0){wait=.5;const w=Math.min(W/2-30,300),g=add(`<circle r="9" fill="#fff"/><circle cx="9" cy="-6" r="8" fill="#fff"/><circle cx="-7" cy="-8" r="7" fill="#fff"/>`,layer);bits.push({g,x:W/2+(Math.random()*2-1)*w,y:-20,v:120+Math.random()*70})}
+  loop((d,s)=>{if(over)return;wait-=d;if(wait<0){wait=.5;const w=Math.min(W/2-30,300),g=add(`<g stroke="var(--ink)" stroke-width="5"><circle r="9"/><circle cx="9" cy="-6" r="8"/><circle cx="-7" cy="-8" r="7"/></g><g fill="#fff"><circle r="9"/><circle cx="9" cy="-6" r="8"/><circle cx="-7" cy="-8" r="7"/></g>`,layer);bits.push({g,x:W/2+(Math.random()*2-1)*w,y:-20,v:120+Math.random()*70})}
     let low=null;bits=bits.filter(p=>{p.y+=p.v*d;p.g.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${p.y})`);
       if(p.y>285&&p.y<330&&Math.abs(p.x-x)<62){p.g.remove();n++;caught++;blip(500+n*40,.08);if(caught==6){n--;say(t.steal)}num.textContent=n;return false}
       if(p.y>H+20){p.g.remove();return false}if(!low||p.y>low.y)low=p;return true});
-    if(low)[me,you].forEach(o=>{const a=Math.atan2(low.y-292,low.x-x);o.g.querySelector('.eyes').setAttribute('transform',`translate(${Math.cos(a)*7} ${Math.sin(a)*7})`)});
+    if(low)[me,you].forEach(o=>{const a=Math.atan2(low.y-292,low.x-x);o.g.querySelector('.eyes').setAttribute('transform',`translate(${Math.cos(a)*5} ${Math.sin(a)*4})`)});
     if(n>=10){over=true;confetti(x,280);win(t.done,t.next)}})},
 
 walk(t){board();const tx=W*.6,ty=130,x0=66,y0=352;let k=0,goal=0,over=false;
@@ -94,7 +104,7 @@ walk(t){board();const tx=W*.6,ty=130,x0=66,y0=352;let k=0,goal=0,over=false;
 
 rain(t){board();let x=W*.25,y=190,dry=0,over=false;const top='M-92 0Q-86-74 0-74T92 0Q76-13 61 0 46-13 31 0 15-13 0 0-15-13-31 0-46-13-61 0-76-13-92 0z';
   const drops=Array.from({length:Math.round(W/11)},()=>({x:Math.random()*W,y:Math.random()*H,v:380+Math.random()*180})),rn=add('<path fill="none" stroke="#8a8a84" stroke-width="3" stroke-linecap="round"/>').firstChild;
-  const me=dot('me',W/2-60,344),you=dot('you',W/2+60,344),u=add(`<clipPath id="dry"><rect x="-95" width="190" height="84" y="4"/></clipPath><path d="M0-80V96q0 16 15 16t15-14" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="${top}" fill="var(--soft)"/><path d="${top}" fill="var(--you)" clip-path="url(#dry)"/><path d="${top}" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>`),fill=u.querySelector('rect');
+  const me=dot('me',W/2-60,344),you=dot('you',W/2+60,344),u=add(`<path d="${top}" fill="#fff" stroke="#fff" stroke-width="17" stroke-linejoin="round"/><clipPath id="dry"><rect x="-95" width="190" height="84" y="4"/></clipPath><path d="M0-80V96q0 16 15 16t15-14" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="${top}" fill="var(--soft)"/><path d="${top}" fill="var(--you)" clip-path="url(#dry)"/><path d="${top}" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>`),fill=u.querySelector('clipPath rect');
   drag(u,'Umbrella',()=>[x,y],(a,b)=>{x=clamp(a,40,W-40);y=clamp(b,130,220)});
   loop((d,n)=>{const c=W/2+Math.sin(n*.75)*Math.min(W/2-100,230),gap=lerp(56,37,dry),cov=o=>Math.abs(o.x-x)<78,wet=[me,you].map(o=>!cov(o));
     if(over)x=lerp(x,c,.12);else{dry=clamp(dry+(wet[0]||wet[1]?-.12:.23)*d,0,1);if(dry>=1){over=true;confetti(x,y);win(t.done,t.next)}}
@@ -103,7 +113,8 @@ rain(t){board();let x=W*.25,y=190,dry=0,over=false;const top='M-92 0Q-86-74 0-74
     let s='';for(const p of drops){p.y+=p.v*d;const hit=Math.abs(p.x-x)<90&&p.y>y-70+Math.abs(p.x-x)*.5&&p.y<y+30;if(p.y>H+40||hit){p.y=-20-Math.random()*60;p.x=Math.random()*W}s+=`M${p.x} ${p.y}v14`}rn.setAttribute('d',s)})},
 
 trip(t){board();const pl=t.places.map(p=>({...p,X:clamp(p.x*W,46,W-46)}));let k=1,over=false,pts=[[pl[0].X,pl[0].y]];
-  const line=add('<path fill="none" stroke="var(--you)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>').firstChild,
+  add(`<g transform="rotate(-.6 ${W/2} 200)"><rect x="8" y="36" width="${W-8}" height="356" fill="#0001"/><rect x="4" y="30" width="${W-8}" height="358" fill="#fff"/>${[.25,.5,.75].map(f=>`<path d="M${W*f} 30v358" stroke="var(--soft)" stroke-width="2"/>`).join('')}<path d="M4 209h${W-8}" stroke="var(--soft)" stroke-width="2"/></g>`);
+  const line=add('<path fill="none" stroke="var(--you)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>').firstChild,
   marks=pl.map((p,i)=>add(`<circle cx="${p.X}" cy="${p.y}" r="15" fill="${i?'var(--soft)':'var(--ink)'}"/><text x="${p.X}" y="${p.y+58}" text-anchor="middle">${esc(p.name)}</text>`)),lit=()=>marks.forEach((m,i)=>{m.firstChild.classList.toggle('pulse',i==k);m.firstChild.setAttribute('fill',i<=k?'var(--ink)':'var(--soft)')});lit();
   const me=dot('me',pl[0].X,pl[0].y,24),you=dot('you',pl[0].X,pl[0].y,28);
   drag(you.g,'You',()=>[you.x,you.y],(a,b)=>{if(over)return;you.put(clamp(a,28,W-28),clamp(b,28,H-28));const l=pts[pts.length-1];if(Math.hypot(you.x-l[0],you.y-l[1])>7){pts.push([you.x,you.y]);line.setAttribute('d','M'+pts.map(q=>q.map(Math.round).join(' ')).join('L'))}
@@ -123,7 +134,7 @@ noodle(t){board();const full=W-128;let gap=full,shown=full,over=false;const ndl=
     const slack=26*(shown/full);let p='';for(let i=0;i<=40;i++){const u=i/40;p+=`${i?'L':'M'}${lerp(a+20,b-20,u)} ${208+Math.sin(u*Math.PI)*slack*1.8+Math.sin(u*22+n*6)*slack*.4*Math.sin(u*Math.PI)}`}for(const q of ndl.children)q.setAttribute('d',p)})},
 
 pile(t){board();const env=document.createElement('div');env.className='env';env.innerHTML=`<svg viewBox="0 0 300 190" aria-hidden="true"><rect width="300" height="190" rx="10" fill="var(--you)"/><path d="M4 6 150 112 296 6" fill="none" stroke="#161616" stroke-width="6" stroke-linejoin="round"/></svg>`;stage.append(env);
-  const [y,m]=C.start.split('-').map(Number),cards=C.months.map((o,i)=>{const e=document.createElement('div');e.className='card';e.innerHTML=pic(o)+`<b>${esc(o.title)}</b><span>${when(i)}. ${esc(o.note)}</span>`;return e});
+  const [y,m]=C.start.split('-').map(Number),cards=C.months.map((o,i)=>{const e=document.createElement('div');e.className='card';e.innerHTML='<i class="tape"></i>'+pic(o)+`<b>${esc(o.title)}</b><span>${when(i)}. ${esc(o.note)}</span>`;return e});
   [...cards].reverse().forEach(e=>stage.append(e));let k=0;const pose=(e,i,x=0,yy=0)=>e.style.transform=`translate(calc(-50% + ${x}px),calc(-50% + ${yy}px)) rotate(${(i%2?1:-1)*(1.5+i%3)+x*.05}deg)`;
   const arm=()=>{cards.forEach((c,i)=>c.inert=i!=k);const e=cards[k];if(!e)return win(t.done,t.next);let x=0,yy=0;const i=k,had=k>0;
     drag(e,C.months[i].title+', photo. Throw it aside',()=>[x,yy],(a,b)=>{if(k!=i)return;x=a;yy=b;pose(e,i,x,yy)},key=>{if(k!=i)return;if(key?Math.hypot(x,yy)>20:Math.hypot(x,yy)>60){const l=Math.hypot(x,yy);e.classList.add('fly');pose(e,i,x/l*700,yy/l*700);blip(400+k*45,.12);k++;setTimeout(()=>e.remove(),520);arm()}else{x=yy=0;pose(e,i)}});if(had&&document.activeElement==cards[i-1])e.focus()};
@@ -135,10 +146,12 @@ hold(t){board();const x=W/2,d='M0 118C-190-10-140-150-64-150-24-150 0-116 0-92 0
   loop((dt,n)=>{if(over)return;k=clamp(k+(on?dt/3:-dt/2),0,1);if(on&&Math.random()<.12)blip(300+k*500,.06);ln.setAttribute('stroke-dashoffset',1-k);ln.style.opacity=k?1:0;const s=on?1+Math.sin(n*(8+k*14))*.05:1;me.put(x-38,200,s);you.put(x+38,200,s);if(k>=1){over=true;tune();go(S.i+1)}})},
 
 end(){const lab=(q,v)=>(C[q].options.find(o=>o.id==v)||C[q].options[0]).recap,[y,m,d]=C.start.split('-').map(Number),now=new Date(),days=Math.max(0,Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(y,m-1,d))/864e5));
-  $('end').innerHTML=`<section class="letter"><h2>${esc(C.letterTitle)}</h2>${C.letter.map(x=>`<p>${esc(x)}</p>`).join('')}<p>${esc(C.sign)}</p></section>
-  <section><h2>${days} days of us</h2><div class="sheet">${C.months.map((o,i)=>`<figure>${pic(o)}<figcaption><b>${esc(o.title)}</b>${when(i)}</figcaption></figure>`).join('')}</div></section>
-  <section><h2>${esc(C.next.say)}</h2><div class="asks" id="asks">${C.next.options.map((o,i)=>`<button data-i="${i}" aria-pressed="${S.pick.next===i}">${esc(o)}</button>`).join('')}</div><p class="reply" id="reply" aria-live="polite">${S.pick.next>=0?esc(C.next.reply):''}</p></section>
-  <section><p class="path">In this version we ${esc(lab('date',S.pick.date))} and ${esc(lab('friday',S.pick.friday))}. There are other ways it could have gone.</p><button class="go" id="again">Play it differently</button></section>`;
+  $('end').innerHTML=`<section class="letter"><div><h2>${esc(C.letterTitle)}</h2><div class="loose">${[5,9,0].filter(i=>C.months[i]).map((i,n)=>`<div class="photo" style="rotate:${[-7,5,-2][n]}deg">${print(C.months[i],i)}</div>`).join('')}</div></div><div class="page">${C.letter.map(x=>`<p>${esc(x)}</p>`).join('')}<p class="sign">${esc(C.sign)}</p></div></section>
+  <section class="stats"><div><b>${days}</b><p>days of us</p></div>${C.counts.map(([n,l])=>`<div><b>${esc(n)}</b><p>${esc(l)}</p></div>`).join('')}</section>
+  <section><h2>The whole year</h2><div class="sheet">${C.months.map((o,i)=>`<figure class="photo" style="rotate:${[-3,2,-1,4,-4,1.5][i%6]}deg"><i class="tape"></i>${pic(o)}<figcaption><b>${esc(o.title)}</b>${when(i)}</figcaption></figure>`).join('')}</div></section>
+  <section><h2>${esc(C.next.say)}</h2><div class="asks" id="asks">${C.next.options.map((o,i)=>`<button data-i="${i}" aria-pressed="${S.pick.next===i}">${esc(o)}</button>`).join('')}</div><p class="reply" id="reply" aria-live="polite">${S.pick.next>=0?esc(C.next.reply):''}</p>
+  <p class="path">In this version we ${esc(lab('date',S.pick.date))} and ${esc(lab('friday',S.pick.friday))}. There are other ways it could have gone.</p><button class="go" id="again">Play it differently</button></section>`;
+  $('end').querySelectorAll('.photo').forEach(slide);
   $('asks').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pick.next=+b.dataset.i;save();tune();$('asks').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q==b));$('reply').textContent=C.next.reply};
   $('again').onclick=()=>go(0)}
 };
