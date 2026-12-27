@@ -1,0 +1,7 @@
+# Real photos stay out of git while this repo is public
+site/photos/
+*.heic
+.taste-skill/
+node_modules/
+# Restored from skills-lock.json; too large to commit
+.claude/skills/
