@@ -29,6 +29,15 @@ svg{display:block}svg text{font:32px var(--hand);fill:var(--ink);stroke:var(--bg
 .ask{position:absolute;left:50%;top:18px;width:min(330px,82vw);margin-left:calc(min(330px,82vw)/-2);background:#fff;rotate:-1.6deg;padding:26px 22px 18px;box-shadow:0 1px 2px #0003,0 10px 20px #0002;font:34px/1 var(--hand)}
 .ask div{display:flex;gap:26px;margin-top:14px}.ask button{display:flex;gap:10px;align-items:center;min-height:48px;padding:0 6px;background:#fff;transition:translate .22s cubic-bezier(.2,.9,.3,1);white-space:nowrap}
 .ask button i{position:relative;width:28px;height:28px;border:3px solid var(--ink);flex:none}.ask .ticked i::after{content:"";position:absolute;left:7px;top:-16px;width:14px;height:30px;border:solid var(--you);border-width:0 7px 7px 0;rotate:42deg}
+#tag{font:var(--mono);display:inline-block;margin:12px 0 0 12px;padding:3px 10px;border:1.5px dashed #77776f}#when[hidden]+#tag{margin-left:0}
+.quiz{position:absolute;inset:0 0 27%;display:flex;gap:clamp(12px,2.4vw,30px);align-items:center;justify-content:center;padding:0 clamp(18px,4vw,56px)}
+.quiz button{flex:0 1 300px;background:#fff;min-height:110px;padding:16px 18px;font:32px/1.05 var(--hand);box-shadow:0 1px 2px #0003,0 10px 20px #0002;transition:rotate .2s,translate .2s}.quiz button:nth-child(odd){rotate:-2deg}.quiz button:nth-child(2){rotate:1.6deg}.quiz button:hover{translate:0 -6px}
+.quiz .wrong{text-decoration:line-through;background:var(--soft);box-shadow:none;animation:no .35s}.quiz .right{background:var(--you);color:var(--eye);rotate:0deg}
+@keyframes no{25%{translate:-9px 0}50%{translate:9px 0}75%{translate:-5px 0}}
+.grade{text-align:center;padding:20px 22px 16px}.grade b{display:block;font:var(--big);font-stretch:75%;font-size:clamp(76px,12svh,118px);letter-spacing:-.05em}.grade p{font-size:28px;min-height:2em;display:grid;place-items:center}.grade button.go{display:inline-block;padding:0 22px;background:var(--ink);color:#fff;margin-top:6px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:6px 0;background:none;cursor:grab;--f:0%}
+input[type=range]::-webkit-slider-runnable-track{height:10px;background:linear-gradient(90deg,var(--you) var(--f),var(--soft) 0)}input[type=range]::-moz-range-track{height:10px;background:linear-gradient(90deg,var(--you) var(--f),var(--soft) 0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;background:var(--you);border:5px solid var(--ink)}input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--you);border:5px solid var(--ink)}
 /* loose paper */
 .tape{position:absolute;z-index:1;left:50%;top:-13px;width:76px;height:26px;margin-left:-38px;rotate:-5deg;background:linear-gradient(100deg,#bcbcb6e0,#d2d2cde0 35%,#b4b4aee0 60%,#cacac4e0);clip-path:polygon(0 12%,4% 0,97% 4%,100% 20%,97% 42%,100% 60%,96% 80%,99% 100%,3% 96%,0 78%,4% 55%,1% 34%)}
 #scraps{position:absolute;inset:0}
@@ -76,5 +85,6 @@ nav button{min-height:44px;padding:0 12px;flex:none}nav button:disabled{opacity:
  .scrap{display:none}#game:has(.picks) .scrap.photo:nth-child(2){display:block;left:64%!important;top:78%!important;width:112px}
  .picks{justify-content:center;gap:14px}.picks button{height:min(80%,230px)}#game:has(.picks) #stage{margin-bottom:150px}#game:has(.picks) #draft{position:absolute;left:0;bottom:20px;max-width:56%}
  .choose{flex-direction:column;gap:16px}.choose button{flex:0 1 108px;width:92%;display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;text-align:left;padding:4px 10px}.choose svg{height:100%}.choose span{font-size:29px;margin:0}
+ .quiz{flex-direction:column;inset:0 0 24%;gap:12px}.quiz button{flex:0 1 84px;width:94%;min-height:58px;padding:8px 14px;font-size:28px}
  .letter{grid-template-columns:1fr;gap:34px}.loose .photo:nth-child(3){display:none}.stats b{font-size:60px}.stats div{flex-basis:130px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}

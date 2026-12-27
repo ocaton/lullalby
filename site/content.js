@@ -6,6 +6,8 @@ const CONTENT = {
   met: '2024-03', // first photo in the pile is this month
   // Cut-out face photos for the two of you, for example 'photos/me.png'. Empty means a drawing.
   faces: { me: '', you: '' },
+  // The order she plays in. Remove a name to drop that chapter.
+  order: ['pick', 'meet', 'quiz', 'date', 'pack', 'grade', 'rain', 'official', 'find', 'favs', 'trip', 'friday', 'noodle', 'pile', 'hold'],
   pick: { title: 'Our first year', say: 'I kept everything. Pick a marker and I’ll show you.' },
   meet: { title: 'Oh. Hi.', when: 'March 2024', say: 'This is me, not knowing what to say. Drag yourself over.', thoughts: ['…', 'she’s looking', 'oh no', 'act normal'], hi: 'hi', done: 'Hi. That was the hard part.', next: 'One month later' },
   date: { title: 'First date', when: 'April 2024', say: 'Where are we going? You choose.', options: [
@@ -30,6 +32,11 @@ const CONTENT = {
   noodle: { title: 'Last noodle', say: 'One noodle left. Keep tapping to slurp.', done: 'I knew it was the same noodle.', next: 'See what we kept' },
   pile: { title: 'The evidence', say: 'A year of us, in one pile. Throw each photo aside to see the next.', done: 'There was something under there.', next: 'What is it?' },
   hold: { title: 'Hold on', say: 'It only opens if we hold on. Press and don’t let go.', slip: 'Don’t let go yet.' },
+  quiz: { title: 'Pop quiz', say: 'What does it mean? Tap one.', options: [{ text: 'The first answer', reply: 'Nope.' }, { text: 'The second answer', reply: 'Close.' }, { text: 'The right answer', right: true }], done: 'Correct.', next: 'Next' },
+  pack: { title: 'Pack a bag', say: 'Drag the food into the bag.', quip: 'really?', recap: 'You packed the shoes too.', items: [{ id: 'flask', label: 'Flask' }, { id: 'snack', label: 'Snacks' }, { id: 'sandwich', label: 'Sandwich' }, { id: 'heels', label: 'Shoes', extra: true }], done: 'Packed.', next: 'Next' },
+  grade: { title: 'Report card', say: 'Grade the evening.', label: 'Your mark out of ten', hand: 'Hand it in', full: 'Nothing gets a ten.', recap: 'You gave it a #.', low: 'Harsh.', mid: 'Fair.', lines: { 10: 'Too kind.' }, done: 'Marked.', next: 'Next' },
+  find: { title: 'Lost sock', say: 'Find the sock. Hurry.', places: [{ id: 'rack', label: 'Shoe rack' }, { id: 'bed', label: 'Bed' }, { id: 'bag', label: 'Bag' }], miss: ['Not there.', 'Not there either.'], found: 'Found it. Now hold the heart.', send: 'hold to send', done: 'Sent.', next: 'Next' },
+  favs: { title: 'Favourites', say: 'Catch the good food.', each: 2, items: [{ id: 'mango', label: 'Mango', good: true }, { id: 'dalle', label: 'Pickle', good: true }, { id: 'pork', label: 'Pork', no: 'Not that.' }, { id: 'peas', label: 'Peas', no: 'Not peas.' }], done: 'Asleep.', next: 'Next' },
   letterTitle: 'For you',
   letter: ['This is where your letter goes. Three or four short paragraphs are plenty.', 'Start with a small moment only the two of you know. Then say what changed for you this year.', 'End with the thing you most want her to remember.'],
   sign: 'Me',
