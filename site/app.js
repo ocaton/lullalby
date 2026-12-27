@@ -28,6 +28,10 @@ const HEAD=who=>{const f=C.faces&&C.faces[who],ring=`<path d="${RING}" fill="non
   :`<circle cx="2" cy="4" r="41" fill="#0002"/><circle r="41" fill="#fff"/><circle cx="-26" cy="7" r="6" fill="#bdbdb6"/><circle cx="26" cy="7" r="6" fill="#bdbdb6"/><ellipse cy="5" rx="26" ry="28" fill="#d6d6d0"/><path d="M-29 3q-4-37 28-37T29 3l-6-12q-20 4-31-6-5 11-14 10z" fill="var(--ink)"/>${eyes}${ring}`};
 const dot=(who,x,y,r=36,to)=>{const g=add(`<g class="${who}"><circle class="${who}-f" r="${r}" fill="transparent"/><g transform="scale(${r/36})">${HEAD(who)}</g></g>`,to),eyes=g.querySelector('.eyes');
   const o={g,x,y,r,s:1,put(nx=o.x,ny=o.y,s=o.s){o.x=nx;o.y=ny;o.s=s;g.setAttribute('transform',`translate(${nx} ${ny}) scale(${s})`);return o},look(tx,ty){const a=Math.atan2(ty-o.y,tx-o.x);eyes.setAttribute('transform',`translate(${Math.cos(a)*5} ${Math.sin(a)*4})`);return o}};return o.put()};
+// Friends: the same paper cut-outs without a marker ring
+const HAIR=['M-27 2q-4-34 27-34T27 2q-10-12-27-12T-27 2z','M-27 6q-6-38 27-38T27 6q-4-16-14-18-14 6-26 2-10 4-14 16zM-9-40a10 10 0 1 1 18 0 10 10 0 1 1-18 0z','M-30-6q2-28 30-28 26 0 28 24l14 4q0 6-8 6z','M-30 8q-8-12 0-18-2-12 10-14 4-12 16-8 10-6 18 4 12 0 12 12 8 8 2 20l-8-2q2-14-6-16-18 4-30-2-8 6-6 18z','M-30 34Q-34-34 0-34T30 34H20Q26-6 10-16-12-4-20-8-22 10-20 34z'];
+const friend=(i,x,y,r=27)=>{const g=add(`<g class="friend" transform="scale(${r/36})"><circle cx="2" cy="4" r="42" fill="#0002"/><circle r="42" fill="#fff"/><ellipse cy="5" rx="25" ry="28" fill="${['#cfcfc9','#bdbdb6','#dadad5','#b0b0a9','#c6c6c0'][i%5]}"/><path d="${HAIR[i%5]}" fill="${['#4a4a46','#1d1d1a','#77776f','#1d1d1a','#4a4a46'][i%5]}"/><g class="eyes"><ellipse class="eye" cx="-9" cy="6" rx="3.4" ry="4.6" style="animation-delay:-${i*.8}s"/><ellipse class="eye" cx="9" cy="6" rx="3.4" ry="4.6" style="animation-delay:-${i*.8}s"/></g><path d="${i%2?'M-8 20q8 6 16 0':'M-6 21h12'}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g>`),eyes=g.querySelector('.eyes');
+  const o={g,x,y,put(a,b){o.x=a;o.y=b;g.setAttribute('transform',`translate(${a} ${b})`);return o},look(a,b){const q=Math.atan2(b-o.y,a-o.x);eyes.setAttribute('transform',`translate(${Math.cos(q)*5} ${Math.sin(q)*4})`);return o}};return o.put(x,y)};
 const name=(el,label,cls)=>{el.classList.add(cls);el.setAttribute('tabindex',0);el.setAttribute('role','button');el.setAttribute('aria-label',label)};
 // Drag with a finger, a mouse or the arrow keys
 const drag=(el,label,get,move,end=()=>{})=>{name(el,label+'. Use the arrow keys to move.','grab');let off=null;
@@ -62,12 +66,20 @@ const SCENE={
 pick(){stage.innerHTML='<div class="picks">'+COLOURS.map((k,i)=>`<button data-i="${i}" style="--c:${k[1]};--t:${[-7,4,-3,8][i]}deg"><svg viewBox="0 0 80 230" aria-hidden="true"><path d="M31 8 50 2v30H31z" fill="${k[1]}"/><path d="M27 30h27l8 34H19z" fill="#1d1d1a"/><rect x="14" y="62" width="53" height="150" rx="5" fill="#fff"/><rect x="14" y="84" width="53" height="96" fill="${k[1]}"/><rect x="14" y="204" width="53" height="22" rx="5" fill="${k[1]}"/><rect x="56" y="62" width="11" height="164" fill="#0002"/></svg><span>${k[0]}</span></button>`).join('')+'</div>';
   stage.firstChild.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;S={i:0,col:+b.dataset.i,pick:{}};paint();tune();go(1)}},
 
-meet(t){board();const me=dot('me',W-64,200),you=dot('you',60,200),far=me.x-you.x,txt=add(`<text text-anchor="middle"></text>`).firstChild;let over=false;
-  const near=()=>1-clamp((Math.hypot(me.x-you.x,me.y-you.y)-74)/(far-74),0,1);
-  drag(you.g,'You',()=>[you.x,you.y],(x,y)=>{if(over)return;you.put(clamp(x,36,W-36),clamp(y,40,H-40));
-    if(near()>.96){over=true;you.put(me.x-73,me.y);txt.textContent=t.hi;confetti(me.x-36,me.y);win(t.done,t.next)}});
-  loop((d,n)=>{const k=near();me.look(you.x,you.y);you.look(me.x,me.y);if(over){you.put(me.x-73,200-Math.abs(Math.sin(n*5))*16);me.put(me.x,200-Math.abs(Math.sin(n*5+1))*16)}else{me.g.setAttribute('transform',`translate(${me.x+Math.sin(n*50)*k*4} ${me.y})`);txt.textContent=t.thoughts[Math.min(t.thoughts.length-1,Math.floor(k*t.thoughts.length))]}
-    txt.setAttribute('x',me.x-6);txt.setAttribute('y',me.y-56)})},
+meet(t){board();const layer=add(''),me=dot('me',W>620?W*.7:W-58,205,36,layer),you=dot('you',48,205),far=me.x-you.x,txt=add('<text text-anchor="middle"></text>').firstChild,chat=add('<text text-anchor="middle"></text>').firstChild;let over=false,wait=0,shown=0;
+  // Friends keep stepping between the two of them. Each bump sends one away.
+  const total=t.friends.length,wall=t.friends.map((line,i)=>({line,i,d:friend(i,me.x-60,205,27)})),gone=[];root.append(you.g,txt.parentNode,chat.parentNode);
+  const dist=()=>Math.hypot(me.x-you.x,me.y-you.y);
+  drag(you.g,'You',()=>[you.x,you.y],(x,y)=>{if(over)return;x=clamp(x,36,W-36);y=clamp(y,40,H-40);
+    if(wall.length){const a=Math.atan2(y-me.y,x-me.x),l=Math.hypot(x-me.x,y-me.y);if(l<128){x=clamp(me.x+Math.cos(a)*128,36,W-36);y=clamp(me.y+Math.sin(a)*128,40,H-40)}}you.put(x,y);
+    if(!wall.length&&dist()<84){over=true;you.put(me.x-74,me.y);chat.textContent='';txt.textContent=t.hi;confetti(me.x-36,me.y);win(t.done,t.next)}});
+  loop((d,n)=>{wait-=d;shown-=d;if(shown<0)chat.textContent='';const a=Math.atan2(you.y-me.y,you.x-me.x);
+    wall.forEach((f,j)=>{const row=j%2,k=j-(wall.length-1)/2,r=70+row*34,p=k*(wall.length>3?34:44),tx=me.x+Math.cos(a)*r-Math.sin(a)*p,ty=me.y+Math.sin(a)*r+Math.cos(a)*p;f.d.put(lerp(f.d.x,clamp(tx,28,W-24),.1),lerp(f.d.y,ty,.1)-Math.abs(Math.sin(n*7+f.i))*1.2).look(you.x,you.y)});
+    if(wait<0&&wall.length){const f=wall.reduce((p,q)=>Math.hypot(q.d.x-you.x,q.d.y-you.y)<Math.hypot(p.d.x-you.x,p.d.y-you.y)?q:p);if(Math.hypot(f.d.x-you.x,f.d.y-you.y)<70){wall.splice(wall.indexOf(f),1);gone.push(f);wait=.75;shown=1.5;chat.textContent=f.line;chat.setAttribute('x',me.x-90);chat.setAttribute('y',352);blip(300+gone.length*70,.12);if(!wall.length)say(t.alone)}}
+    gone.forEach(f=>{f.v=(f.v||0)+900*d;f.d.put(f.d.x-90*d,f.d.y+(f.i%2?1:-1)*f.v*d)});
+    me.look(you.x,you.y);you.look(me.x,me.y);const k=gone.length/total;
+    if(over){you.put(me.x-74,205-Math.abs(Math.sin(n*5))*16);me.put(me.x,205-Math.abs(Math.sin(n*5+1))*16)}else{me.g.setAttribute('transform',`translate(${me.x+Math.sin(n*50)*k*4} ${me.y})`);txt.textContent=t.thoughts[Math.min(t.thoughts.length-1,Math.floor(k*t.thoughts.length))]}
+    txt.setAttribute('x',me.x-14);txt.setAttribute('y',me.y-(wall.length>1?112:58))})},
 
 date(t){choose('date',t.options)},
 friday(t){choose('friday',t.options)},
@@ -149,11 +161,11 @@ favs(t){board();let x=W/2,wait=0,over=false,bits=[],bag=[],nap=0;const good=t.it
     if(good.every(i=>got[i.id]>=goal)){over=true;bits.forEach(p=>p.g.remove());confetti(x,240);win(t.done,t.next)}})},
 
 official(t){board();const me=dot('me',W/2-46,350,34),you=dot('you',W/2+46,350,34),n=document.createElement('div');let tries=0,over=false;n.className='ask';
-  n.innerHTML=`<i class="tape"></i><p>${esc(t.q)}</p><div><button id="yes"><i></i><span>${esc(t.yes)}</span></button><button id="no"><i></i><span>${esc(t.no[0])}</span></button></div>`;stage.append(n);const no=n.querySelector('#no'),last=t.no.length-1;
+  n.innerHTML=`<i class="tape"></i><p>${esc(t.q)}</p><div><button id="yes"><i></i><span>${esc(t.yes)}</span></button><button id="no"><i></i><span>${esc(t.no[0])}</span></button></div>`;stage.append(n);const no=n.querySelector('#no'),last=t.no.length-1,crew=[-1,1,-2,2].filter(v=>Math.abs(v)==1||W>480).map((v,i)=>friend(i,W/2+v*66+Math.sign(v)*62,H+60,26));
   const yes=b=>{if(over)return;over=true;b.classList.add('ticked');confetti(W/2,330);win(t.done,t.next)};
   const dodge=()=>{if(over||tries>=last)return;tries++;no.style.translate=tries==last?'0 0':[[-60,-92],[34,46],[-150,56],[10,-60]][(tries-1)%4].map(v=>v+'px').join(' ');no.lastChild.textContent=t.no[tries];blip(240-tries*20,.1)};
   let seen=0;no.onpointerenter=e=>{if(e.pointerType=='mouse'){seen=performance.now();dodge()}};no.onclick=()=>{if(performance.now()-seen<350)return;tries>=last?yes(no):dodge()};n.querySelector('#yes').onclick=e=>yes(e.currentTarget);
-  loop((d,s)=>{me.look(W/2,0);you.look(W/2,0);if(over)[me,you].forEach((o,i)=>o.put(o.x,350-Math.abs(Math.sin(s*5+i))*16));else me.put(W/2-46+Math.sin(s*45)*(1+tries),350)})},
+  loop((d,s)=>{me.look(W/2,0);you.look(W/2,0);if(over)crew.forEach((o,i)=>o.put(o.x,lerp(o.y,362-Math.abs(Math.sin(s*7+i*1.3))*20,.12)).look(W/2,300));if(over)[me,you].forEach((o,i)=>o.put(o.x,350-Math.abs(Math.sin(s*5+i))*16));else me.put(W/2-46+Math.sin(s*45)*(1+tries),350)})},
 
 trip(t){board();const pl=t.places.map(p=>({...p,X:clamp(p.x*W,46,W-46)}));let k=1,over=false,pts=[[pl[0].X,pl[0].y]];
   add(`<g transform="rotate(-.6 ${W/2} 200)"><rect x="8" y="36" width="${W-8}" height="356" fill="#0001"/><rect x="4" y="30" width="${W-8}" height="358" fill="#fff"/>${[.25,.5,.75].map(f=>`<path d="M${W*f} 30v358" stroke="var(--soft)" stroke-width="2"/>`).join('')}<path d="M4 209h${W-8}" stroke="var(--soft)" stroke-width="2"/></g>`);

@@ -9,7 +9,7 @@ const CONTENT = {
   // The order she plays in. Remove a name to drop that chapter.
   order: ['pick', 'meet', 'quiz', 'date', 'pack', 'grade', 'rain', 'official', 'find', 'favs', 'trip', 'friday', 'noodle', 'pile', 'hold'],
   pick: { title: 'Our first year', say: 'I kept everything. Pick a marker and I’ll show you.' },
-  meet: { title: 'Oh. Hi.', when: 'March 2024', say: 'This is me, not knowing what to say. Drag yourself over.', thoughts: ['…', 'she’s looking', 'oh no', 'act normal'], hi: 'hi', done: 'Hi. That was the hard part.', next: 'One month later' },
+  meet: { title: 'Oh. Hi.', when: 'March 2024', say: 'He is behind that crowd. Drag yourself over.', friends: ['oh', 'after you', 'bye'], alone: 'Nobody left to hide behind.', thoughts: ['…', 'oh no', 'act normal'], hi: 'hi', done: 'Hi.', next: 'One month later' },
   date: { title: 'First date', when: 'April 2024', say: 'Where are we going? You choose.', options: [
     { id: 'coffee', label: 'Coffee', recap: 'went for coffee' },
     { id: 'film', label: 'A film', recap: 'saw a bad film' },
