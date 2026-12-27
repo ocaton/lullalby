@@ -4,4 +4,6 @@ site/photos/
 .taste-skill/
 node_modules/
 # Restored from skills-lock.json; too large to commit
-.claude/skills/
+.claude/skills/design-taste-frontend/
+.claude/skills/taste-copywriting/
+.claude/settings.local.json
