@@ -25,6 +25,7 @@ noodles:()=>svg(Y,l('M70 72 150 14M84 74 164 24',D,5)+p('M36 72q0-20 64-20t64 20
 tree:()=>svg(R,r(0,126,200,24,W)+r(92,112,16,20,D)+p('M100 18 58 74h18l-28 42h104l-28-42h18z',D)+[[100,44],[84,66],[114,70],[70,104],[100,92],[130,104]].map(([x,y],i)=>c(x,y,5,i%2?Y:P)).join('')+c(100,16,7,Y)+r(26,108,26,24,Y,2)+r(37,108,4,24,R)+r(150,114,30,18,P,2)+r(163,114,4,18,R))
 };
 Object.assign(ART,{
+bike:()=>svg(Y,p('M0 150V96L46 44l34 40 34-52 86 74v44z',M)+`<g transform="translate(0 -36) scale(.5)">${TREE(40,.8,'#0d8a3a')}${TREE(350,1,'#14b850')}</g>`+r(0,134,200,16,D)+`<g transform="translate(92 92) scale(.78)">${BIKE}</g>`),
 heels:()=>svg(Y,r(0,122,200,28,D)+[[44,0],[104,8]].map(([x,y])=>p(`M${x} ${52+y}q10 34 34 44 20 8 24 18H${x+28}Q${x+20} ${96+y} ${x+8} ${88+y}l-2 ${34-y}h-5z`,R)).join('')),
 marks:()=>svg(P,`<g transform="rotate(-4 100 75)">`+r(48,14,104,122,W,3)+l('M112 66q-2-26-22-24t-16 24 24 14 14-14q2 32-20 38',R,10)+l('M64 122h54',M,4)+'</g>'+c(140,34,17,D)+l('M133 34l5 6 9-12',W,4)),
 sock:()=>svg(D,`<g transform="translate(76 70) rotate(-10) scale(1.35)">${THING.sock}</g>`+`<path d="M150 92c-20-14-17-30-7-30 4 0 6 3 7 6 1-3 3-6 7-6 10 0 13 16-7 30z" fill="${R}"/>`),
@@ -32,6 +33,10 @@ dessert:()=>svg(D,`<g transform="translate(66 76) scale(1.3)">${THING.mango}</g>
 });
 // Small objects, each drawn around 0,0 and about 80 units tall
 var THING={
+jacket:p('M-16-34Q0-24 16-34L38-14 29 10 21 4V36H-21V4L-29 10-38-14z',R)+p('M-16-34Q0-24 16-34L10-20Q0-14-10-20z',D)+l('M0-16V36',W,3)+l('M-15 18h8M7 18h8',W,3),
+gloves:p('M-34 32V-2q0-16 13-16T-8-2v6q6-8 10-3t-4 13l-6 8v10z',D)+p('M36 22V-12q0-16-13-16T10-12v6Q4-14 0-9t4 13l6 8v10z',R)+r(-34,24,26,8,W)+r(10,14,26,8,W),
+shoes:p('M-36-26h22V0q18 4 22 16v10h-44z',D)+r(-37,24,46,7,'#c98a3c',2)+p('M-4-34h22v26q18 4 22 16v10H-4z','#6b6b64')+r(-5,16,46,7,'#c98a3c',2)+l('M4-24h10M4-16h10M4-8h12',W,3),
+lipstick:r(-11,2,22,34,D,3)+r(-8,-9,16,12,'#ffd91a')+p('M-7-9v-14L7-34v25z','#e3261b'),
 flask:r(-15,-24,30,62,R,7)+r(-15,-4,30,8,W)+r(-11,-38,22,16,D,4),
 snack:p('M-24-32l6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5V34l-6-5-6 5-6-5-6 5-6-5-6 5-6-5-6 5z',D)+c(0,2,13,'#ffd91a')+c(-4,-1,3,W)+c(5,5,3,W),
 sandwich:p('M-34 22 0-30l34 52z','#f1d9a4')+p('M-36 22h72v7q-9 7-18 0t-18 0-18 0-18 0z','#14b850')+r(-34,30,68,8,'#c98a3c',4),
@@ -45,6 +50,12 @@ dalle:r(-24,-22,48,56,'#fff',9)+[[-11,20],[3,22],[14,15],[-13,4],[0,8],[13,1]].m
 pork:p('M-30 6Q-34-24-4-26 30-28 32 0 32 26 4 28-26 28-30 6z','#9c4a2c')+p('M-22 6q-4-22 18-24 26-2 28 18 0 20-20 21-24 0-26-15z','#c97b55')+c(6,0,7,'#fff'),
 peas:p('M-36-8Q0 34 36-8 34 30 0 32-34 30-36-8z','#0d8a3a')+[-18,-6,6,18].map((x,i)=>c(x,[2,8,8,2][i],8,'#38d671')).join('')
 };
+// The new bike, facing right, wheels on y=54
+const wheel=x=>`<g transform="translate(${x} 28)"><circle r="31" fill="#fff"/><g class="wheel">`+c(0,0,26,D)+c(0,0,16,P)+l('M-14 0h28M0-14v28',D,3)+c(0,0,5,D)+'</g></g>';
+const BIKE=wheel(-62)+wheel(66)+`<path d="M-84-14h54l12 8 20-22h34l14 8 14 48-10 4-16-34-16 30h-44l-16-22-44-6z" fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round"/>`+
+l('M50-26 66 28M-62 28l30-22',D,7)+p('M-84-14q26-4 54 0l8 8v8h-34q-24-2-28-16z',D)+p('M-22-4Q-10-28 14-28t30 12Q34 0 14 2h-34z','#ffd91a')+r(-22,4,40,24,'#6b6b64',6)+l('M-16 11h28M-16 18h28',W,2.5)+l('M4 28h-50l-34 2','#a5a59e',8)+l('M50-26 40-40l-12 0',D,6)+c(58,-24,9,W)+c(58,-24,9,'#ffd91a')+c(58,-24,4,W);
+const TREE=(x,s,f)=>`<g transform="translate(${x} 352) scale(${s})">`+r(-6,-26,12,28,'#5b4636')+`<path d="M0-170 34-112H20L50-66H28L62-18H-62L-28-66H-50L-20-112H-34z" fill="${f}" stroke="#fff" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/></g>`;
+const HOUSE=(x,w,h,f,sign)=>r(x-5,347-h,w+10,h+6,W)+r(x,352-h,w,h,f)+[...Array(Math.max(1,Math.floor((h-70)/44)))].map((_,j)=>[...Array(Math.floor(w/42))].map((_,i)=>r(x+14+i*42,366-h+j*44,20,24,j%2^i%2?'#ffd91a':W)).join('')).join('')+r(x+w/2-13,304,26,48,D)+(sign?`<path d="M${x-8} 300h${w+16}l-8-26H${x}z" fill="var(--you)" stroke="#fff" stroke-width="6" paint-order="stroke"/><text x="${x+w/2}" y="264" text-anchor="middle">${sign}</text>`:'');
 const PAW='<g fill="#5b4636"><path d="M0 24q-17 0-17-12 0-7 7-12 5-6 10-6t10 6q7 5 7 12 0 12-17 12z"/><ellipse cx="-19" cy="-7" rx="6.5" ry="9" transform="rotate(-22 -19 -7)"/><ellipse cx="-7" cy="-18" rx="6.5" ry="9.5" transform="rotate(-8 -7 -18)"/><ellipse cx="7" cy="-18" rx="6.5" ry="9.5" transform="rotate(8 7 -18)"/><ellipse cx="19" cy="-7" rx="6.5" ry="9" transform="rotate(22 19 -7)"/></g>';
 // A lazy ginger cat of our own, facing right
 const CAT=`<g>`+[-42,-22,16,36].map(x=>`<g class="leg" data-x="${x}"><rect x="${x-9}" y="20" width="18" height="54" rx="9" fill="#ec8a2c" stroke="#fff" stroke-width="10" paint-order="stroke"/></g>`).join('')+

@@ -153,14 +153,55 @@ clean(t){board();const nw=Math.min(W-28,600),nh=168,nx=W/2-nw/2,ny=8,cols=nw>450
     tail.setAttribute('transform',`rotate(${Math.sin(n*(walk?6:2))*(walk?9:14)} -58 14)`);lids.setAttribute('transform',`translate(0 ${walk||j||over?-5:Math.sin(n*.9)*1.5})`);
     cat.setAttribute('transform',`translate(${x} ${y+(walk?-Math.abs(Math.sin(n*13))*5:0)}) scale(${flip*1.05} ${1.05+(walk?0:Math.sin(n*2.2)*.018)})`);txt.setAttribute('x',clamp(x,120,W-120));txt.setAttribute('y',y-74);cloth.setAttribute('transform',`translate(${sx} ${sy}) rotate(${Math.sin(sx*.09)*9})`)})},
 
-pack(t){board();const w=Math.min(W,660),bx=W/2,by=290;let n=0,over=false,shake=0;const need=t.items.filter(i=>!i.extra).length;S.pick.extra=false;
-  const bag=add(''),back=add(`<path d="M-86-50q86-26 172 0v30H-86z" fill="#4a4a46"/><path d="M-34-62q0-46 34-46t34 46" fill="none" stroke="var(--ink)" stroke-width="10"/>`,bag),inside=add('',bag);
-  add(`<path d="M-88-40H88l12 122q1 18-18 18H-82q-19 0-18-18z" fill="var(--you)" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/><rect x="-54" y="12" width="108" height="62" rx="8" fill="none" stroke="var(--eye)" stroke-width="4"/><path d="M-54 32h108" stroke="var(--eye)" stroke-width="4"/>`,bag);
-  const txt=add('<text text-anchor="middle"></text>').firstChild;txt.setAttribute('x',bx);txt.setAttribute('y',170);
-  t.items.forEach((it,i)=>{const hx=bx+(i-(t.items.length-1)/2)*w/t.items.length,hy=62,g=add(`<rect x="-42" y="-46" width="84" height="112" fill="transparent"/>${THING[it.id]}<text y="62" text-anchor="middle" style="font-size:26px">${esc(it.label)}</text>`);let x=hx,y=hy,inb=false;const put=()=>g.setAttribute('transform',`translate(${x} ${y})`);put();
-    drag(g,it.label+', drag into the bag',()=>[x,y],(a,b)=>{if(inb)return;x=clamp(a,30,W-30);y=clamp(b,30,H-30);put()},key=>{if(inb)return;if(Math.abs(x-bx)<100&&y>200){inb=true;g.querySelector('text').remove();g.classList.remove('grab');g.removeAttribute('tabindex');inside.append(g);g.setAttribute('transform',`translate(${(i-(t.items.length-1)/2)*36} -62) rotate(${(i-1.5)*9})`);
-      if(it.extra){shake=.7;S.pick.extra=true;txt.textContent=t.quip;blip(160,.2)}else{n++;blip(420+n*90,.12);if(n==need){over=true;confetti(bx,220);win(t.done,t.next)}}}else if(!key){x=hx;y=hy;put()}})});
-  loop((d,q)=>{shake=Math.max(0,shake-d);bag.setAttribute('transform',`translate(${bx+(shake?Math.sin(q*60)*9*shake:0)} ${by}) rotate(${shake?Math.sin(q*45)*5*shake:0})`)})},
+pack(t){let tick=()=>{};S.pick.extra=false;loop((d,n)=>tick(d,n));
+  const words=(x,y)=>{const e=add('<text text-anchor="middle"></text>').firstChild;e.setAttribute('x',x);e.setAttribute('y',y);return e};
+  const ground=()=>add(`<path d="M0 354H${W}" stroke="var(--ink)" stroke-width="5"/>`);
+  // Both of you on the bike. Riders sit between the far side and the frame.
+  const ride=(x,{her=true,coat=false,bag=false}={})=>{const g=add(''),o={g,x,roll:0};
+    if(bag)add(`<g transform="translate(-88 -36) scale(.62)">${THING.bag}</g>`,g);
+    const back=add(`<g${her?'':' style="display:none"'}><path d="M-62-6Q-60-44-44-44T-22-6z" fill="${coat?'var(--ink)':'var(--you)'}" stroke="#fff" stroke-width="9" paint-order="stroke"/></g>`,g).firstChild;
+    add('<path d="M-22-6Q-12-50 6-50T24-6z" fill="#4a4a46" stroke="#fff" stroke-width="9" paint-order="stroke"/>',g);add(BIKE,g);
+    const leg=add(`<g${her?'':' style="display:none"'}><path d="M-34-8q18 4 12 32" fill="none" stroke="#d6d6d0" stroke-width="9" stroke-linecap="round"/>${coat?'<path d="M-29 16h13v10q12 2 12 10h-25z" fill="var(--ink)"/>':'<path d="M-28 22q14 0 26 14h-12l-10-6v12h-4z" fill="#e3261b"/>'}</g>`,g).firstChild;
+    add('<path d="M14-38Q24-26 34-38" fill="none" stroke="#4a4a46" stroke-width="10" stroke-linecap="round"/>',g);
+    o.you=dot('you',-46,-66,24,g);o.me=dot('me',8,-76,25,g);if(!her)o.you.g.style.display='none';
+    o.seat=()=>[back,leg,o.you.g].forEach(e=>e.style.display='');o.wheels=g.querySelectorAll('.wheel');
+    o.put=(nx,bump=0)=>{o.x=nx;g.setAttribute('transform',`translate(${nx} ${298-bump})`);o.wheels.forEach(e=>e.setAttribute('transform',`rotate(${o.roll})`))};o.put(x);return o};
+  // Town on the left, wilderness on the right
+  const land=(town=true)=>{const far=add(''),near=add(''),span=2500,from=town?1330:-200;
+    for(let x=town?900:-300;x<span+W;x+=330)add(`<path d="M${x-40} 354 ${x+130} ${170+x%3*24}l70 66 60-52 170 ${120}z" fill="${x%2?'#c4c4be':'#d6d6d0'}"/>`,far);
+    if(town)near.innerHTML=HOUSE(-110,120,190,'#c4c4be')+HOUSE(160,170,130,'#dadad5',esc(t.signs[0]))+HOUSE(390,120,230,'#8f8f88')+HOUSE(590,220,120,'#c4c4be',esc(t.signs[1]))+HOUSE(880,130,170,'#dadad5')+HOUSE(1080,110,110,'#8f8f88');
+    for(let i=0,x=from;x<span+W;i++,x+=[120,74,150,96][i%4])add(TREE(x,[.8,1.15,.65,.95][i%4],i%3?'#0d8a3a':'#14b850'),near);
+    return s=>{far.setAttribute('transform',`translate(${-s*.45} 0)`);near.setAttribute('transform',`translate(${-s} 0)`)}};
+
+  const dressed=()=>{board();const move=land();move(0);ground();const bike=ride(W>620?W*.66:W-108,{her:false}),txt=words(116,128);let on=false;
+    const you=dot('you',74,196,34);const body=document.createElementNS(NS,'g');body.innerHTML='<path d="M-10 84v52M12 84v52" stroke="#fff" stroke-width="20" stroke-linecap="round"/><path d="M-10 84v52M12 84v52" stroke="#bdbdb6" stroke-width="9" stroke-linecap="round"/><path d="M-18 134h12l14 16h-9l-9-7v9h-5zM6 134h12l14 16h-9l-9-7v9H9z" fill="#e3261b" stroke="#fff" stroke-width="7" paint-order="stroke"/><path d="M-16 34h34l24 66q-41 16-82 0z" fill="var(--you)" stroke="#fff" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/>';you.g.prepend(body);
+    txt.textContent=t.plan;
+    const hop=()=>{if(on||Math.hypot(you.x-(bike.x-46),you.y-226)>74)return;on=true;you.g.remove();bike.seat();txt.textContent='';confetti(bike.x-40,230);blip(520,.2);setTimeout(()=>{if(bike.g.isConnected)out(bike.x)},calm?200:650)};
+    drag(you.g,'You, in heels',()=>[you.x,you.y],(x,y)=>{if(on)return;you.put(clamp(x,40,W-40),clamp(y,44,204));txt.setAttribute('x',clamp(you.x+10,116,W-116));txt.setAttribute('y',Math.max(28,you.y-58));hop()});
+    tick=(d,n)=>{bike.me.look(you.x-bike.x,you.y-298);you.look(bike.x,220);if(!on)bike.put(bike.x,Math.abs(Math.sin(n*22))*1.2)}};
+
+  const out=x0=>{board();const move=land();move(0);ground();const bike=ride(x0),txt=words(x0,150),end=2150,puffs=add('');let s=0,v=0,hold=false,done=false,cold=0,next=0;say(t.ride);
+    press(add(`<rect width="${W}" height="${H}" fill="transparent"/>`),'Hold to ride',()=>{hold=true},()=>{hold=false});
+    tick=(d,n)=>{v=lerp(v,hold&&!done?560:0,done?.12:.06);s=Math.min(end,s+v*d);move(s);bike.roll+=v*d*2.1;const c=W/2+24;bike.put(lerp(bike.x,s>20?c:bike.x,.04),v>40?Math.abs(Math.sin(n*17))*3:0);bike.me.look(400,0);bike.you.look(done?-90:400,done?90:0);
+      txt.setAttribute('x',clamp(bike.x-20,120,W-120));if(!done)txt.textContent=t.thoughts[Math.min(t.thoughts.length-1,Math.floor(s/end*t.thoughts.length))];
+      if(v>120&&n>next){next=n+.22;blip(74+v*.08,.1);if(!calm){const p=add('<circle r="7" fill="#b0b0a9"/>',puffs);p.animate([{transform:`translate(${bike.x-86}px,326px)`,opacity:.9},{transform:`translate(${bike.x-170}px,300px) scale(2)`,opacity:0}],{duration:600}).onfinish=()=>p.remove()}}
+      if(s>=end&&!done){done=true;say(t.arrive);txt.textContent=t.cold;blip(170,.3)}
+      if(done){cold+=d;bike.you.put(-46+(calm?0:Math.sin(n*48)*2.4),-66);if(cold>2.8){tick=()=>{};repack()}}}};
+
+  const repack=()=>{board();say(t.repack);const wide=W>700,k=wide?1:.84,bx=W/2,by=wide?300:312;let shake=0,quiet=0;S.pick.extra=false;const left=new Set(t.items.filter(i=>i.need).map(i=>i.id));let over=false;
+    const bag=add('');add('<path d="M-86-50q86-26 172 0v30H-86z" fill="#4a4a46"/><path d="M-34-62q0-46 34-46t34 46" fill="none" stroke="var(--ink)" stroke-width="10"/>',bag);const inside=add('',bag);
+    add('<path d="M-88-40H88l12 122q1 18-18 18H-82q-19 0-18-18z" fill="var(--you)" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/><rect x="-54" y="12" width="108" height="62" rx="8" fill="none" stroke="var(--eye)" stroke-width="4"/><path d="M-54 32h108" stroke="var(--eye)" stroke-width="4"/>',bag);
+    const side=wide?205:bx-42,you=dot('you',bx-side,338,wide?36:30),me=dot('me',bx+side,338,wide?36:30),hers=words(wide?you.x:Math.max(you.x,62),wide?284:290),his=words(wide?me.x:Math.min(me.x,W-50),wide?284:290),quip=words(bx,168);his.textContent=t.sorry;
+    const mood=()=>{const m=t.needs.find(q=>t.items.some(i=>i.need==q.id&&left.has(i.id)));hers.textContent=m?m.say:t.ready;return m};mood();
+    t.items.forEach((it,i)=>{const c=t.items.length,u=i/(c-1)*2-1,hx=wide?bx+u*Math.min(W/2-60,430):W*(i%4+.5)/4,hy=wide?236-Math.sqrt(1-u*u)*180:46+Math.floor(i/4)*106,g=add(`<rect x="-42" y="-46" width="84" height="104" fill="transparent"/>${THING[it.id]}<text y="60" text-anchor="middle" style="font-size:25px">${esc(it.label)}</text>`);let x=hx,y=hy,inb=false;const put=()=>g.setAttribute('transform',`translate(${x} ${y}) scale(${k})`);put();
+      drag(g,it.label+', drag into the bag',()=>[x,y],(p,q)=>{if(inb)return;x=clamp(p,30,W-30);y=clamp(q,30,H-30);put()},key=>{if(inb||over)return;if(Math.abs(x-bx)<100&&y>206){inb=true;g.querySelector('text').remove();g.classList.remove('grab');g.removeAttribute('tabindex');inside.append(g);g.setAttribute('transform',`translate(${(i-(c-1)/2)*17} -58) rotate(${(i-(c-1)/2)*5}) scale(.86)`);
+        if(!it.need){shake=.7;quiet=2.2;if(wide)quip.textContent=it.quip;else say(it.quip);blip(160,.2);if(it.id=='heels')S.pick.extra=true}else{left.delete(it.id);blip(420+(6-left.size)*70,.12);if(!mood()){over=true;his.textContent='';confetti(bx,220);tune();setTimeout(()=>{if(bag.isConnected)again()},calm?500:1100)}}}else if(!key){x=hx;y=hy;put()}})});
+    tick=(d,n)=>{shake=Math.max(0,shake-d);if(quiet>0&&(quiet-=d)<=0){quip.textContent='';if(!wide)say(t.repack)}bag.setAttribute('transform',`translate(${bx+(shake?Math.sin(n*60)*9*shake:0)} ${by}) rotate(${shake?Math.sin(n*45)*5*shake:0}) scale(${wide?1:.86})`);const m=t.needs[0],cold=t.items.some(i=>i.need==m.id&&left.has(i.id));
+      you.put(bx-side+(cold&&!calm?Math.sin(n*48)*2:0),338-(over?Math.abs(Math.sin(n*8))*12:0)).look(bx,180);me.put(bx+side,338-(over?Math.abs(Math.sin(n*8+1))*12:0)).look(you.x,you.y)}};
+
+  const again=()=>{board();const move=land(false);ground();const bike=ride(W/2+24,{coat:true,bag:true}),hers=words(W/2-70,150),his=words(W/2+80,150);let s=0,q=0;win(t.done,t.next);
+    tick=(d,n)=>{q+=d;const v=calm?0:190;s=(s+v*d)%1760;move(s);bike.roll+=v*d*2.1;bike.put(bike.x,v?Math.abs(Math.sin(n*12))*2.5:0);bike.me.look(q>2?-300:300,0);bike.you.look(300,0);hers.textContent=q>.6&&q<2.6?t.pretty[0]:'';his.textContent=q>2.6?t.pretty[1]:''}};
+  dressed()},
 
 grade(t){board();const wide=W>620,me=wide&&dot('me',W/2-250,250,44),you=wide&&dot('you',W/2+250,250,44),n=document.createElement('div');n.className='ask grade';let over=false;
   n.innerHTML=`<i class="tape"></i><b>5</b><input id="mark" type="range" min="1" max="10" value="5" aria-label="${esc(t.label)}"><p aria-live="polite"></p><button class="go" id="hand">${esc(t.hand)}</button>`;stage.append(n);const r=n.querySelector('input'),show=()=>{const v=+r.value;n.querySelector('b').textContent=v;n.querySelector('p').textContent=t.lines[v]||(v<5?t.low:t.mid);r.style.setProperty('--f',(v-1)/9*100+'%')};show();
