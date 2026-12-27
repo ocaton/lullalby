@@ -8,6 +8,8 @@ let S={i:0,col:0,pick:{}},mute=false,run=0,W=800,busy=false;const H=400;
 try{const o=JSON.parse(localStorage.getItem('two-dots'));if(o&&o.pick&&o.k)S=o}catch{}
 const save=()=>{S.k=steps()[S.i];try{localStorage.setItem('two-dots',JSON.stringify(S))}catch{}};
 const steps=()=>[...C.order.flatMap(k=>k=='date'?[k,S.pick.date||'coffee']:k=='friday'&&S.pick.friday=='cook'?[k,'cook']:[k]),'end'];
+// Reopen at the saved chapter by name, since chapters can be added or removed
+if(S.k){const at=steps().indexOf(S.k);S.i=at<0?Math.min(S.i,steps().length-1):at}
 const paint=()=>{const s=document.documentElement.style,k=COLOURS[S.col]||COLOURS[0];s.setProperty('--you',k[1]);s.setProperty('--eye',k[2]);k[3]?s.setProperty('--tint',k[3]):s.removeProperty('--tint')};
 
 /* ---------- small tools ---------- */
@@ -227,7 +229,7 @@ end(){const lab=(q,v)=>(C[q].options.find(o=>o.id==v)||C[q].options[0]).recap,[y
   <section class="stats"><div><b>${since}</b><p>${d?'days':'months'} since I met you</p></div>${C.counts.map(([n,l])=>`<div><b>${esc(n)}</b><p>${esc(l)}</p></div>`).join('')}</section>
   <section><h2>The whole year</h2><div class="sheet">${C.months.map((o,i)=>`<figure class="photo" style="rotate:${[-3,2,-1,4,-4,1.5][i%6]}deg"><i class="tape"></i>${pic(o)}<figcaption><b>${esc(o.title)}</b>${when(i)}</figcaption></figure>`).join('')}<figure class="photo" style="rotate:-2deg"><i class="tape"></i><div class="blank"></div><figcaption><b>${esc(C.blank)}</b></figcaption></figure></div></section>
   <section><h2>${esc(C.next.say)}</h2><div class="asks" id="asks">${C.next.options.map((o,i)=>`<button data-i="${i}" aria-pressed="${S.pick.next===i}">${esc(o)}</button>`).join('')}</div><p class="reply" id="reply" aria-live="polite">${S.pick.next>=0?esc(C.next.reply):''}</p>
-  <p class="path">In this version we ${esc(lab('date',S.pick.date))} and ${esc(lab('friday',S.pick.friday))}. ${S.pick.grade?esc(C.grade.recap.replace('#',S.pick.grade)):''} ${S.pick.extra?esc(C.pack.recap):''} There are other ways it could have gone.</p><button class="go" id="again">Play it differently</button></section>`;
+  <p class="path">In this version we ${esc(['date','friday'].filter(k=>C.order.includes(k)).map(k=>lab(k,S.pick[k])).filter(Boolean).join(' and ')||'took the long way')}. ${S.pick.grade?esc(C.grade.recap.replace('#',S.pick.grade)):''} ${S.pick.extra?esc(C.pack.recap):''} There are other ways it could have gone.</p><button class="go" id="again">Play it differently</button></section>`;
   $('end').querySelectorAll('.photo').forEach(slide);
   $('asks').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pick.next=+b.dataset.i;save();tune();$('asks').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q==b));$('reply').textContent=C.next.reply};
   $('again').onclick=()=>go(0)}
