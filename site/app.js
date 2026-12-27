@@ -124,10 +124,32 @@ rain(t){board();let x=W*.25,y=190,dry=0,over=false;const top='M-92 0Q-86-74 0-74
     [me,you].forEach((o,i)=>{o.put(c+(i?gap:-gap)+(wet[i]&&!over?Math.sin(n*60)*2.5:0),344-Math.abs(Math.sin(n*5+i))*6).look(x,y)});
     let s='';for(const p of drops){p.y+=p.v*d;const hit=Math.abs(p.x-x)<90&&p.y>y-70+Math.abs(p.x-x)*.5&&p.y<y+30;if(p.y>H+40||hit){p.y=-20-Math.random()*60;p.x=Math.random()*W}s+=`M${p.x} ${p.y}v14`}rn.setAttribute('d',s)})},
 
-quiz(t){board();let x=96,over=false;const cab=add(`<g>${CAB}</g>`),body=cab.firstElementChild,you=dot('you',-24,-38,17,body);body.insertBefore(you.g,body.children[3]);
-  const n=document.createElement('div');n.className='quiz';n.innerHTML=t.options.map((o,i)=>`<button data-i="${i}"><span>${esc(o.text)}</span></button>`).join('');stage.append(n);
-  n.onclick=e=>{const b=e.target.closest('button');if(!b||over||b.classList.contains('wrong'))return;const o=t.options[b.dataset.i];if(o.right){over=true;b.classList.add('right');confetti(W/2,250);win(t.done,t.next)}else{b.classList.add('wrong');blip(180,.16);say(o.reply)}};
-  loop((d,s)=>{x+=d*(over?150:17);if(x>W+130)x=-130;cab.setAttribute('transform',`translate(${x} ${372+Math.sin(s*14)*.8})`)})},
+clean(t){board();const nw=Math.min(W-28,600),nh=168,nx=W/2-nw/2,ny=8,cols=nw>450?7:5,rows=3;
+  add(`<g transform="rotate(-1.2 ${W/2} 90)"><rect x="${nx+4}" y="${ny+7}" width="${nw}" height="${nh}" fill="#0002"/><rect x="${nx}" y="${ny}" width="${nw}" height="${nh}" fill="#fff"/></g>`);
+  // Lay the reply out word by word, so each word shows once the prints over it are gone
+  const size=nw>450?54:43,words=t.reply.split(' ').map(w=>{const e=add(`<text style="font-size:${size}px;stroke:none">${esc(w)}</text>`).firstChild;return{e,w:e.getComputedTextLength()}}),lines=[[]];let run=0;
+  words.forEach(o=>{if(run+o.w>nw-50){lines.push([]);run=0}lines[lines.length-1].push(o);run+=o.w+13});
+  lines.forEach((l,i)=>{let x=W/2-(l.reduce((s,o)=>s+o.w+13,-13))/2;const y=ny+nh/2+size*.3+(i-(lines.length-1)/2)*size*.98;l.forEach(o=>{o.x=x+o.w/2;o.y=y-size*.3;o.e.setAttribute('x',x);o.e.setAttribute('y',y);o.e.style.opacity=0;x+=o.w+13})});
+  const layer=add(''),mark=(x,y)=>{const g=add(PAW,layer),o={g,x,y,h:1,on:false,r:Math.random()*50-25};g.setAttribute('transform',`translate(${x} ${y}) rotate(${o.r+20})`);g.style.opacity=0;return o};
+  let prints=[];for(let i=0;i<cols*rows;i++){const c=i%cols,r=Math.floor(i/cols);prints.push(mark(nx+nw*(c+.5)/cols+(r%2?9:-9),ny+nh*(r+.5)/rows+(c%2?5:-5)))}
+  const total=prints.length;let sx=nw>450?W/2+220:W-36,sy=nw>450?290:352,over=false,again=true,hop=0,bubble=0,clock=calm?9:0;
+  const pad=add(`<rect x="${nx-10}" y="0" width="${nw+20}" height="${nh+30}" fill="transparent" class="press"/>`).firstChild,cat=add(CAT),legs=[...cat.querySelectorAll('.leg')],tail=cat.querySelector('.tail'),lids=cat.querySelector('.lids'),txt=add('<text text-anchor="middle"></text>').firstChild,
+  cloth=add('<rect x="-40" y="-34" width="80" height="68" fill="transparent"/><path d="M-32-22q16-8 32 0t32 0l3 42q-17 9-34 1t-34 1z" fill="var(--you)" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/><path d="M-20-12l2 26M0-11v26M20-12l-1 26" stroke="var(--eye)" stroke-width="3" opacity=".45"/>');
+  const talk=s=>{txt.textContent=s;bubble=2.4};
+  const move=(x,y)=>{x=clamp(x,24,W-24);y=clamp(y,16,H-20);const l=Math.hypot(x-sx,y-sy);sx=x;sy=y;if(over||clock<2.2)return;
+    prints.forEach(p=>{if(Math.hypot(p.x-x,p.y-y)<44)p.h-=Math.min(.5,l/85)});const n=prints.length;prints=prints.filter(p=>{if(p.h>0)return true;p.g.remove();return false});if(prints.length<n)blip(420+(total-prints.length)*18,.07);
+    if(again&&prints.length<total*.45){again=false;hop=.8;blip(180,.2);talk(t.cat[1]);setTimeout(()=>{if(over||!pad.isConnected)return;[-1,0,1].forEach(i=>{const p=mark(W/2+i*62,ny+nh/2+(i?-16:22));p.on=true;prints.push(p)})},calm?0:330)}
+    else if(!prints.length&&hop<=0&&!again){over=true;confetti(W/2,90);talk(t.cat[2]);win(t.done,t.next)}};
+  drag(cloth,'Cloth, rub the paw prints away',()=>[sx,sy],move);
+  let rub=false;pad.addEventListener('pointerdown',e=>{rub=true;try{pad.setPointerCapture(e.pointerId)}catch{}move(...at(e));e.preventDefault()});pad.addEventListener('pointermove',e=>{if(rub)move(...at(e))});['pointerup','pointercancel'].forEach(k=>pad.addEventListener(k,()=>rub=false));
+  let was=0;loop((d,n)=>{clock+=d;hop=Math.max(0,hop-d);bubble-=d;if(bubble<0)txt.textContent='';
+    let x,y,walk=true,flip=1;if(clock<2.2){x=lerp(-110,W+110,clock/2.2);y=98}else if(clock<3.6){x=lerp(W+110,W/2-20,1-(1-(clock-2.2)/1.4)**2);y=304;flip=-1}else{x=W/2-20;y=322;walk=false;flip=-1}
+    if(!walk&&was)talk(t.cat[0]);was=walk;
+    prints.forEach(p=>{if(!p.on&&(clock>=2.2||x>p.x+10)){p.on=true}p.g.style.opacity=p.on?clamp(p.h,0,1):0});
+    words.forEach(o=>{const m=prints.reduce((a,p)=>Math.abs(p.x-o.x)<o.w/2+16&&Math.abs(p.y-o.y)<44?Math.max(a,p.h):a,0);o.e.style.opacity=clock<2.2?0:clamp(1-m*1.3,0,1)});
+    const j=hop?Math.sin((.8-hop)/.8*Math.PI):0;y-=j*175;legs.forEach((l,i)=>{l.style.display=walk||j?'':'none';l.setAttribute('transform',`rotate(${walk?Math.sin(n*13+i*1.7)*24:0} ${l.dataset.x} 26)`)});
+    tail.setAttribute('transform',`rotate(${Math.sin(n*(walk?6:2))*(walk?9:14)} -58 14)`);lids.setAttribute('transform',`translate(0 ${walk||j||over?-5:Math.sin(n*.9)*1.5})`);
+    cat.setAttribute('transform',`translate(${x} ${y+(walk?-Math.abs(Math.sin(n*13))*5:0)}) scale(${flip*1.05} ${1.05+(walk?0:Math.sin(n*2.2)*.018)})`);txt.setAttribute('x',clamp(x,120,W-120));txt.setAttribute('y',y-74);cloth.setAttribute('transform',`translate(${sx} ${sy}) rotate(${Math.sin(sx*.09)*9})`)})},
 
 pack(t){board();const w=Math.min(W,660),bx=W/2,by=290;let n=0,over=false,shake=0;const need=t.items.filter(i=>!i.extra).length;S.pick.extra=false;
   const bag=add(''),back=add(`<path d="M-86-50q86-26 172 0v30H-86z" fill="#4a4a46"/><path d="M-34-62q0-46 34-46t34 46" fill="none" stroke="var(--ink)" stroke-width="10"/>`,bag),inside=add('',bag);
