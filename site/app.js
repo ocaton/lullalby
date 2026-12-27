@@ -132,7 +132,7 @@ clean(t){board();const nw=Math.min(W-28,600),nh=168,nx=W/2-nw/2,ny=8,cols=nw>450
   lines.forEach((l,i)=>{let x=W/2-(l.reduce((s,o)=>s+o.w+13,-13))/2;const y=ny+nh/2+size*.3+(i-(lines.length-1)/2)*size*.98;l.forEach(o=>{o.x=x+o.w/2;o.y=y-size*.3;o.e.setAttribute('x',x);o.e.setAttribute('y',y);o.e.style.opacity=0;x+=o.w+13})});
   const layer=add(''),mark=(x,y)=>{const g=add(PAW,layer),o={g,x,y,h:1,on:false,r:Math.random()*50-25};g.setAttribute('transform',`translate(${x} ${y}) rotate(${o.r+20})`);g.style.opacity=0;return o};
   let prints=[];for(let i=0;i<cols*rows;i++){const c=i%cols,r=Math.floor(i/cols);prints.push(mark(nx+nw*(c+.5)/cols+(r%2?9:-9),ny+nh*(r+.5)/rows+(c%2?5:-5)))}
-  const total=prints.length;let sx=nw>450?W/2+220:W-36,sy=nw>450?290:352,over=false,again=true,hop=0,bubble=0,clock=calm?9:0;
+  const total=prints.length;let sx=nw>450?W/2+220:W-50,sy=nw>450?290:352,over=false,again=true,hop=0,bubble=0,clock=calm?9:0;
   const pad=add(`<rect x="${nx-10}" y="0" width="${nw+20}" height="${nh+30}" fill="transparent" class="press"/>`).firstChild,cat=add(CAT),legs=[...cat.querySelectorAll('.leg')],tail=cat.querySelector('.tail'),lids=cat.querySelector('.lids'),txt=add('<text text-anchor="middle"></text>').firstChild,
   cloth=add('<rect x="-40" y="-34" width="80" height="68" fill="transparent"/><path d="M-32-22q16-8 32 0t32 0l3 42q-17 9-34 1t-34 1z" fill="var(--you)" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/><path d="M-20-12l2 26M0-11v26M20-12l-1 26" stroke="var(--eye)" stroke-width="3" opacity=".45"/>');
   const talk=s=>{txt.textContent=s;bubble=2.4};
