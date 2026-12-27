@@ -7,7 +7,7 @@ const COLOURS=[['Orange','#ff5a1f','#1d1d1a','#ffd77a'],['Blue','#1f6bff','#fff'
 let S={i:0,col:0,pick:{}},mute=false,run=0,W=800,busy=false;const H=400;
 try{const o=JSON.parse(localStorage.getItem('two-dots'));if(o&&o.pick&&o.i>=0)S=o}catch{}
 const save=()=>{try{localStorage.setItem('two-dots',JSON.stringify(S))}catch{}};
-const steps=()=>['pick','meet','date',S.pick.date||'coffee','rain','trip','friday',S.pick.friday=='cook'&&'cook','noodle','pile','hold','end'].filter(Boolean);
+const steps=()=>['pick','meet','date',S.pick.date||'coffee','rain','official','trip','friday',S.pick.friday=='cook'&&'cook','noodle','pile','hold','end'].filter(Boolean);
 const paint=()=>{const s=document.documentElement.style,k=COLOURS[S.col]||COLOURS[0];s.setProperty('--you',k[1]);s.setProperty('--eye',k[2]);k[3]?s.setProperty('--tint',k[3]):s.removeProperty('--tint')};
 
 /* ---------- small tools ---------- */
@@ -49,7 +49,7 @@ const go=i=>flood(()=>{S.i=clamp(i,0,steps().length-1);save();show()});
 const show=()=>{run++;paint();const all=steps();S.i=clamp(S.i,0,all.length-1);const k=all[S.i],end=k=='end';
   $('go').hidden=true;$('game').hidden=end;$('end').hidden=!end;$('draft').hidden=!C.draft||k!='pick';
   $('line').style.setProperty('--p',S.i/(all.length-1));$('line').setAttribute('aria-label',`Chapter ${S.i+1} of ${all.length}`);
-  $('back').disabled=!S.i;$('skip').hidden=end||k=='pick';scrollTo(0,0);$('title').textContent=end?'':C[k].title;if(!end)say(C[k].say);scraps(end?[]:C.scraps[k]||[]);SCENE[k](C[k])};
+  $('back').disabled=!S.i;$('skip').hidden=end||k=='pick';scrollTo(0,0);$('title').textContent=end?'':C[k].title;$('when').textContent=C[k]&&C[k].when||'';$('when').hidden=end||!C[k].when;if(!end)say(C[k].say);scraps(end?[]:C.scraps[k]||[]);SCENE[k](C[k])};
 // Loose paper on the desk
 const slide=e=>{let q=null;e.addEventListener('pointerdown',v=>{q=[v.clientX-(e.dx||0),v.clientY-(e.dy||0)];e.setPointerCapture(v.pointerId);e.classList.add('up');v.preventDefault()});e.addEventListener('pointermove',v=>{if(q){e.dx=v.clientX-q[0];e.dy=v.clientY-q[1];e.style.translate=`${e.dx}px ${e.dy}px`}});const u=()=>{q=null;e.classList.remove('up')};e.addEventListener('pointerup',u);e.addEventListener('pointercancel',u)};
 const print=(o,i)=>`<i class="tape"></i>${pic(o)}<span>${esc(when(i))}</span>`;
@@ -112,6 +112,13 @@ rain(t){board();let x=W*.25,y=190,dry=0,over=false;const top='M-92 0Q-86-74 0-74
     [me,you].forEach((o,i)=>{o.put(c+(i?gap:-gap)+(wet[i]&&!over?Math.sin(n*60)*2.5:0),344-Math.abs(Math.sin(n*5+i))*6).look(x,y)});
     let s='';for(const p of drops){p.y+=p.v*d;const hit=Math.abs(p.x-x)<90&&p.y>y-70+Math.abs(p.x-x)*.5&&p.y<y+30;if(p.y>H+40||hit){p.y=-20-Math.random()*60;p.x=Math.random()*W}s+=`M${p.x} ${p.y}v14`}rn.setAttribute('d',s)})},
 
+official(t){board();const me=dot('me',W/2-46,350,34),you=dot('you',W/2+46,350,34),n=document.createElement('div');let tries=0,over=false;n.className='ask';
+  n.innerHTML=`<i class="tape"></i><p>${esc(t.q)}</p><div><button id="yes"><i></i><span>${esc(t.yes)}</span></button><button id="no"><i></i><span>${esc(t.no[0])}</span></button></div>`;stage.append(n);const no=n.querySelector('#no'),last=t.no.length-1;
+  const yes=b=>{if(over)return;over=true;b.classList.add('ticked');confetti(W/2,330);win(t.done,t.next)};
+  const dodge=()=>{if(over||tries>=last)return;tries++;no.style.translate=tries==last?'0 0':[[-60,-92],[34,46],[-150,56],[10,-60]][(tries-1)%4].map(v=>v+'px').join(' ');no.lastChild.textContent=t.no[tries];blip(240-tries*20,.1)};
+  let seen=0;no.onpointerenter=e=>{if(e.pointerType=='mouse'){seen=performance.now();dodge()}};no.onclick=()=>{if(performance.now()-seen<350)return;tries>=last?yes(no):dodge()};n.querySelector('#yes').onclick=e=>yes(e.currentTarget);
+  loop((d,s)=>{me.look(W/2,0);you.look(W/2,0);if(over)[me,you].forEach((o,i)=>o.put(o.x,350-Math.abs(Math.sin(s*5+i))*16));else me.put(W/2-46+Math.sin(s*45)*(1+tries),350)})},
+
 trip(t){board();const pl=t.places.map(p=>({...p,X:clamp(p.x*W,46,W-46)}));let k=1,over=false,pts=[[pl[0].X,pl[0].y]];
   add(`<g transform="rotate(-.6 ${W/2} 200)"><rect x="8" y="36" width="${W-8}" height="356" fill="#0001"/><rect x="4" y="30" width="${W-8}" height="358" fill="#fff"/>${[.25,.5,.75].map(f=>`<path d="M${W*f} 30v358" stroke="var(--soft)" stroke-width="2"/>`).join('')}<path d="M4 209h${W-8}" stroke="var(--soft)" stroke-width="2"/></g>`);
   const line=add('<path fill="none" stroke="var(--you)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>').firstChild,
@@ -134,7 +141,7 @@ noodle(t){board();const full=W-128;let gap=full,shown=full,over=false;const ndl=
     const slack=26*(shown/full);let p='';for(let i=0;i<=40;i++){const u=i/40;p+=`${i?'L':'M'}${lerp(a+20,b-20,u)} ${208+Math.sin(u*Math.PI)*slack*1.8+Math.sin(u*22+n*6)*slack*.4*Math.sin(u*Math.PI)}`}for(const q of ndl.children)q.setAttribute('d',p)})},
 
 pile(t){board();const env=document.createElement('div');env.className='env';env.innerHTML=`<svg viewBox="0 0 300 190" aria-hidden="true"><rect width="300" height="190" rx="10" fill="var(--you)"/><path d="M4 6 150 112 296 6" fill="none" stroke="#161616" stroke-width="6" stroke-linejoin="round"/></svg>`;stage.append(env);
-  const [y,m]=C.start.split('-').map(Number),cards=C.months.map((o,i)=>{const e=document.createElement('div');e.className='card';e.innerHTML='<i class="tape"></i>'+pic(o)+`<b>${esc(o.title)}</b><span>${when(i)}. ${esc(o.note)}</span>`;return e});
+  const cards=C.months.map((o,i)=>{const e=document.createElement('div');e.className='card';e.innerHTML='<i class="tape"></i>'+pic(o)+`<b>${esc(o.title)}</b><span>${when(i)}. ${esc(o.note)}</span>`;return e});
   [...cards].reverse().forEach(e=>stage.append(e));let k=0;const pose=(e,i,x=0,yy=0)=>e.style.transform=`translate(calc(-50% + ${x}px),calc(-50% + ${yy}px)) rotate(${(i%2?1:-1)*(1.5+i%3)+x*.05}deg)`;
   const arm=()=>{cards.forEach((c,i)=>c.inert=i!=k);const e=cards[k];if(!e)return win(t.done,t.next);let x=0,yy=0;const i=k,had=k>0;
     drag(e,C.months[i].title+', photo. Throw it aside',()=>[x,yy],(a,b)=>{if(k!=i)return;x=a;yy=b;pose(e,i,x,yy)},key=>{if(k!=i)return;if(key?Math.hypot(x,yy)>20:Math.hypot(x,yy)>60){const l=Math.hypot(x,yy);e.classList.add('fly');pose(e,i,x/l*700,yy/l*700);blip(400+k*45,.12);k++;setTimeout(()=>e.remove(),520);arm()}else{x=yy=0;pose(e,i)}});if(had&&document.activeElement==cards[i-1])e.focus()};
@@ -145,10 +152,10 @@ hold(t){board();const x=W/2,d='M0 118C-190-10-140-150-64-150-24-150 0-116 0-92 0
   press(add(`<rect width="${W}" height="${H}" fill="transparent"/>`),'Press and hold',()=>{on=true},()=>{on=false;if(!over)say(t.slip)});
   loop((dt,n)=>{if(over)return;k=clamp(k+(on?dt/3:-dt/2),0,1);if(on&&Math.random()<.12)blip(300+k*500,.06);ln.setAttribute('stroke-dashoffset',1-k);ln.style.opacity=k?1:0;const s=on?1+Math.sin(n*(8+k*14))*.05:1;me.put(x-38,200,s);you.put(x+38,200,s);if(k>=1){over=true;tune();go(S.i+1)}})},
 
-end(){const lab=(q,v)=>(C[q].options.find(o=>o.id==v)||C[q].options[0]).recap,[y,m,d]=C.start.split('-').map(Number),now=new Date(),days=Math.max(0,Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(y,m-1,d))/864e5));
-  $('end').innerHTML=`<section class="letter"><div><h2>${esc(C.letterTitle)}</h2><div class="loose">${[5,9,0].filter(i=>C.months[i]).map((i,n)=>`<div class="photo" style="rotate:${[-7,5,-2][n]}deg">${print(C.months[i],i)}</div>`).join('')}</div></div><div class="page">${C.letter.map(x=>`<p>${esc(x)}</p>`).join('')}<p class="sign">${esc(C.sign)}</p></div></section>
-  <section class="stats"><div><b>${days}</b><p>days of us</p></div>${C.counts.map(([n,l])=>`<div><b>${esc(n)}</b><p>${esc(l)}</p></div>`).join('')}</section>
-  <section><h2>The whole year</h2><div class="sheet">${C.months.map((o,i)=>`<figure class="photo" style="rotate:${[-3,2,-1,4,-4,1.5][i%6]}deg"><i class="tape"></i>${pic(o)}<figcaption><b>${esc(o.title)}</b>${when(i)}</figcaption></figure>`).join('')}</div></section>
+end(){const lab=(q,v)=>(C[q].options.find(o=>o.id==v)||C[q].options[0]).recap,[y,m,d]=C.met.split('-').map(Number),now=new Date(),since=Math.max(0,d?Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(y,m-1,d))/864e5):(now.getFullYear()-y)*12+now.getMonth()+1-m);
+  $('end').innerHTML=`<section class="letter"><div><h2>${esc(C.letterTitle)}</h2><div class="loose">${[8,12,1].filter(i=>C.months[i]).map((i,n)=>`<div class="photo" style="rotate:${[-7,5,-2][n]}deg">${print(C.months[i],i)}</div>`).join('')}</div></div><div class="page">${C.letter.map(x=>`<p>${esc(x)}</p>`).join('')}<p class="sign">${esc(C.sign)}</p></div></section>
+  <section class="stats"><div><b>${since}</b><p>${d?'days':'months'} since I met you</p></div>${C.counts.map(([n,l])=>`<div><b>${esc(n)}</b><p>${esc(l)}</p></div>`).join('')}</section>
+  <section><h2>The whole year</h2><div class="sheet">${C.months.map((o,i)=>`<figure class="photo" style="rotate:${[-3,2,-1,4,-4,1.5][i%6]}deg"><i class="tape"></i>${pic(o)}<figcaption><b>${esc(o.title)}</b>${when(i)}</figcaption></figure>`).join('')}<figure class="photo" style="rotate:-2deg"><i class="tape"></i><div class="blank"></div><figcaption><b>${esc(C.blank)}</b></figcaption></figure></div></section>
   <section><h2>${esc(C.next.say)}</h2><div class="asks" id="asks">${C.next.options.map((o,i)=>`<button data-i="${i}" aria-pressed="${S.pick.next===i}">${esc(o)}</button>`).join('')}</div><p class="reply" id="reply" aria-live="polite">${S.pick.next>=0?esc(C.next.reply):''}</p>
   <p class="path">In this version we ${esc(lab('date',S.pick.date))} and ${esc(lab('friday',S.pick.friday))}. There are other ways it could have gone.</p><button class="go" id="again">Play it differently</button></section>`;
   $('end').querySelectorAll('.photo').forEach(slide);
@@ -156,7 +163,7 @@ end(){const lab=(q,v)=>(C[q].options.find(o=>o.id==v)||C[q].options[0]).recap,[y
   $('again').onclick=()=>go(0)}
 };
 const pic=o=>o.photo?`<img src="${esc(o.photo)}" alt="${esc(o.title)}" draggable="false">`:ART[o.art]();
-const when=i=>{const[y,m]=C.start.split('-').map(Number);return new Date(y,m-1+i,1).toLocaleDateString('en',{month:'long'})};
+const when=i=>{const[y,m]=C.met.split('-').map(Number);return new Date(y,m-1+i,1).toLocaleDateString('en',{month:'long',year:'numeric'})};
 
 $('back').onclick=()=>go(S.i-1);$('skip').onclick=()=>go(S.i+1);
 $('sound').onclick=()=>{mute=!mute;$('sound').setAttribute('aria-pressed',!mute);$('sound').textContent=mute?'Sound off':'Sound on'};

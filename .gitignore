@@ -7,3 +7,5 @@ node_modules/
 .claude/skills/design-taste-frontend/
 .claude/skills/taste-copywriting/
 .claude/settings.local.json
+# The real story. Never commit while the repo is public
+site/content.private.js

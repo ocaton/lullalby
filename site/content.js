@@ -2,19 +2,21 @@
 // For a real photo: save it in site/photos/ and add photo: 'photos/name.jpg' to a month.
 const CONTENT = {
   draft: true, // false hides the "rough draft" line
-  start: '2026-01-17', // the day you got together
+  // 'YYYY-MM' works; 'YYYY-MM-DD' turns the big number at the end into days.
+  met: '2024-03', // first photo in the pile is this month
   // Cut-out face photos for the two of you, for example 'photos/me.png'. Empty means a drawing.
   faces: { me: '', you: '' },
   pick: { title: 'Our first year', say: 'I kept everything. Pick a marker and I’ll show you.' },
-  meet: { title: 'Oh. Hi.', say: 'This is me, not knowing what to say. Drag yourself over.', thoughts: ['…', 'she’s looking', 'oh no', 'act normal'], hi: 'hi', done: 'Hi. That was the hard part.', next: 'Ask me out' },
-  date: { title: 'First date', say: 'Where are we going? You choose.', options: [
+  meet: { title: 'Oh. Hi.', when: 'March 2024', say: 'This is me, not knowing what to say. Drag yourself over.', thoughts: ['…', 'she’s looking', 'oh no', 'act normal'], hi: 'hi', done: 'Hi. That was the hard part.', next: 'One month later' },
+  date: { title: 'First date', when: 'April 2024', say: 'Where are we going? You choose.', options: [
     { id: 'coffee', label: 'Coffee', recap: 'went for coffee' },
     { id: 'film', label: 'A film', recap: 'saw a bad film' },
     { id: 'walk', label: 'A long walk', recap: 'walked up a hill' } ] },
   coffee: { title: 'Say when', say: 'Press and hold to pour. Let go at the line.', more: 'Bit more.', done: 'Perfect. We said one cup and stayed four hours.', spill: 'Too much. We stayed four hours anyway.', next: 'Step outside' },
   film: { title: 'Bad film', say: 'Catch ten bits of popcorn. Ignore the film.', steal: 'I ate one. Sorry.', done: 'I remember the popcorn and nothing else.', next: 'Step outside' },
   walk: { title: 'Nearly there', say: 'Drag us to the top.', thoughts: ['', 'nearly there', 'nearly there', 'NEARLY there'], done: 'Best view. Worst shoes.', next: 'Head back down' },
-  rain: { title: 'One umbrella', say: 'It rained. We had one umbrella. Keep us both dry.', done: 'You took most of it. I didn’t mind.', next: 'Go somewhere sunny' },
+  rain: { title: 'One umbrella', say: 'It rained. We had one umbrella. Keep us both dry.', done: 'You took most of it. I didn’t mind.', next: 'Start a new year' },
+  official: { title: 'So, about us', when: 'June 2024', say: 'I had one question. Tick a box.', q: 'Will you be my girlfriend?', yes: 'Yes', no: ['No', 'No?', 'Are you sure', 'Hmm', 'Fine, yes'], done: 'That’s a yes. No refunds.', next: 'Go somewhere sunny' },
   trip: { title: 'Wrong platform', say: 'You lead, I’ll follow. Drag yourself to the station.', done: 'You had the map upside down. Good trip.', next: 'Go home hungry', places: [
     { name: 'Home', x: .12, y: 320 },
     { name: 'Station', x: .3, y: 110, note: 'Wrong platform, right train. Now the market.' },
@@ -32,26 +34,31 @@ const CONTENT = {
   letter: ['This is where your letter goes. Three or four short paragraphs are plenty.', 'Start with a small moment only the two of you know. Then say what changed for you this year.', 'End with the thing you most want her to remember.'],
   sign: 'Me',
   next: { say: 'Where do we go next?', reply: 'Deal. I’ll start planning.', options: ['Northern lights', 'A week by the sea', 'Nowhere. Sofa.'] },
+  blank: 'Next one goes here',
   counts: [['41', 'coffees, one of them on my shirt'], ['23', 'films started'], ['9', 'films you were awake for'], ['1', 'umbrella between us'], ['3', 'dinners I set fire to']],
   // Bits lying around each chapter. She can drag them too.
   // photo: a month number from 0. note, slip and pill: any text.
   scraps: {
-    pick: [['photo', 5, 78, 6, 7], ['photo', 9, 60, 52, -8], ['note', 'press play, not sleep', 86, 60, 5], ['pill', 'exhibit A', 57, 30, -9]],
-    meet: [['note', 'be cool', 82, 8, 6], ['pill', 'day 1', 62, 12, -8]],
-    date: [['photo', 0, 80, 5, 6], ['pill', 'no pressure', 58, 14, -6]],
-    coffee: [['photo', 0, 80, 10, 5], ['note', 'one cup, they said', 7, 58, -6]],
+    pick: [['photo', 8, 78, 6, 7], ['photo', 12, 60, 52, -8], ['note', 'press play, not sleep', 86, 60, 5], ['pill', 'exhibit A', 57, 30, -9]],
+    meet: [['note', 'be cool', 82, 8, 6]],
+    date: [['photo', 1, 80, 5, 6]],
+    coffee: [['photo', 1, 80, 10, 5], ['note', 'one cup, they said', 7, 58, -6]],
     film: [['slip', 'Admit two. Row G. Talking allowed.', 74, 10, 5]],
     walk: [['note', 'bring better shoes', 82, 7, 7]],
-    rain: [['photo', 1, 81, 6, 6], ['pill', 'still raining', 6, 62, -10]],
+    rain: [['photo', 4, 81, 6, 6], ['pill', 'still raining', 6, 62, -10]],
+    official: [['photo', 3, 80, 6, 5], ['note', 'say it normally', 7, 55, -6]],
     trip: [['slip', 'Single, off-peak. Platform 4 (it was 7).', 72, 20, 4]],
-    friday: [['photo', 10, 80, 6, 6], ['note', 'takeaway menu is in the drawer', 7, 55, -5]],
+    friday: [['photo', 13, 80, 6, 6], ['note', 'takeaway menu is in the drawer', 7, 55, -5]],
     cook: [['note', 'batteries for smoke alarm', 82, 9, 6]],
-    noodle: [['photo', 10, 80, 5, -6], ['pill', 'sharing is caring', 7, 88, -6]],
-    pile: [['pill', '12 items', 66, 46, 7]],
+    noodle: [['photo', 13, 80, 5, -6], ['pill', 'sharing is caring', 7, 88, -6]],
+    pile: [['pill', '15 items', 66, 46, 7]],
     hold: [['note', 'nearly at the end', 82, 9, 5]]
   },
   months: [
-    { art: 'coffee', title: 'The first coffee', note: 'They had to ask us to leave.' },
+    { art: 'hello', title: 'The day we met', note: 'I said something clever. Probably.' },
+    { art: 'coffee', title: 'Our first date', note: 'They had to ask us to leave.' },
+    { art: 'lights', title: 'Out in the cold', note: 'Your hands were freezing.' },
+    { art: 'calendar', title: 'Official', note: 'Best question I ever asked.' },
     { art: 'rain', title: 'One umbrella', note: 'I got very wet.' },
     { art: 'cinema', title: 'The bad film', note: 'Great popcorn.' },
     { art: 'flowers', title: 'Market flowers', note: 'You carried them all day.' },
@@ -62,6 +69,6 @@ const CONTENT = {
     { art: 'cake', title: 'Your birthday', note: 'The cake leaned. We ate it.' },
     { art: 'pumpkin', title: 'Pumpkin night', note: 'Yours had a face. Mine had holes.' },
     { art: 'noodles', title: 'A quiet Sunday', note: 'Noodles, blanket, same show.' },
-    { art: 'tree', title: 'First Christmas', note: 'Small tree, too many lights.' }
+    { art: 'tree', title: 'The small tree', note: 'Too many lights.' }
   ]
 };
