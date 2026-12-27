@@ -1,23 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Our first year</title>
-<meta name="claude:search" content="An anniversary keepsake page that looks like a photo booth. Scroll through twelve monthly photo prints, a year in numbers, a map of places, favourite things, a mixtape, a short quiz, a letter to open and a list for next year. Rough draft with sample text and drawings.">
+<meta name="claude:search" content="A short interactive love story played with two dots on a plain white screen. Pick a colour, then drag, hold, tap and choose your way through a year together, ending with a letter and a set of photos. An anniversary choose-your-own-adventure game. Rough draft with sample text and drawings.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&family=Kalam:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
-<header class="hero"><div class="wrap">
-  <div class="say"><h1>Our first year, in pictures</h1><p>Twelve months of <span id="her"></span> and me.</p>
-  <a class="btn" href="#months">Start at the beginning</a><p id="draft" class="small">Rough draft. The words, numbers and drawings are samples.</p></div>
-  <div class="strip" id="strip" role="img" aria-label="A photo booth strip of a couple: smiling, pulling faces, laughing and kissing"></div>
-</div></header>
-<main>
-<section id="months" class="pink"><div class="wrap"><h2>Month by month</h2><div class="prints" id="prints"></div></div></section>
-<section class="red"><div class="wrap count"><div><b class="huge" id="days"></b><h2>days since we started</h2></div><div id="bars" class="bars"></div></div></section>
-<section class="white"><div class="wrap"><h2>Places that are ours now</h2><div class="map" id="map"></div><p class="hand" id="place" aria-live="polite"></p></div></section>
-<section class="yellow"><div class="wrap"><h2>Things you love</h2><dl id="favs"></dl></div></section>
-<section class="red"><div class="wrap tape"><div id="cassette"></div><div><h2>Our mixtape</h2><ol id="songs"></ol></div></div></section>
-<section class="pink"><div class="wrap"><h2>Do you remember?</h2><div id="quiz"></div></div></section>
-<section class="white"><div class="wrap letter"><h2>One more thing</h2><button class="env" id="open" aria-expanded="false" aria-controls="letter"><svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" rx="8" fill="#ffc2d0"/><path d="M0 8 160 120 320 8V0H0z" fill="#f79db2"/><path d="M160 142c-34-22-34-50-16-50 9 0 14 6 16 12 2-6 7-12 16-12 18 0 18 28-16 50z" fill="#c4183a"/></svg><span>Open the letter</span></button><div id="letter" class="hand" hidden></div></div></section>
-<section class="yellow"><div class="wrap"><h2>For year two</h2><p>Tick them off as we go.</p><div id="next"></div></div></section>
+<main id="game">
+  <div class="top"><h1 id="say" aria-live="polite"></h1><button id="go" class="go" hidden></button></div>
+  <div id="stage"></div>
+  <p id="draft">Rough draft. The story and drawings are samples.</p>
 </main>
-<footer class="red"><div class="wrap"><p>Same booth, next year?</p><a href="#top">Back to the start</a></div></footer>
+<div id="end" hidden></div>
+<nav aria-label="Story"><button id="back">Back</button><div id="line" role="img"><i class="me"></i><i class="you"></i></div><button id="sound" aria-pressed="true">Sound on</button><button id="skip">Skip</button></nav>
+<div id="flood" aria-hidden="true"></div>
 <script src="content.js"></script><script src="art.js"></script><script src="app.js"></script></body></html>
