@@ -30,6 +30,9 @@ const HEAD=who=>{const f=C.faces&&C.faces[who],ring=`<path d="${RING}" fill="non
   :`<circle cx="2" cy="4" r="41" fill="#0002"/><circle r="41" fill="#fff"/><circle cx="-26" cy="7" r="6" fill="#bdbdb6"/><circle cx="26" cy="7" r="6" fill="#bdbdb6"/><ellipse cy="5" rx="26" ry="28" fill="#d6d6d0"/><path d="M-29 3q-4-37 28-37T29 3l-6-12q-20 4-31-6-5 11-14 10z" fill="var(--ink)"/>${eyes}${ring}`};
 const dot=(who,x,y,r=36,to)=>{const g=add(`<g class="${who}"><circle class="${who}-f" r="${r}" fill="transparent"/><g transform="scale(${r/36})">${HEAD(who)}</g></g>`,to),eyes=g.querySelector('.eyes');
   const o={g,x,y,r,s:1,put(nx=o.x,ny=o.y,s=o.s){o.x=nx;o.y=ny;o.s=s;g.setAttribute('transform',`translate(${nx} ${ny}) scale(${s})`);return o},look(tx,ty){const a=Math.atan2(ty-o.y,tx-o.x);eyes.setAttribute('transform',`translate(${Math.cos(a)*5} ${Math.sin(a)*4})`);return o}};return o.put()};
+// Photo cut-outs with helmets on, used only on the bike: CONTENT.faces.ride
+const RIDE=(C.faces&&C.faces.ride)||{};Object.values(RIDE).forEach(v=>{if(v)new Image().src=v});
+const helmet=(d,who)=>{if(!RIDE[who])return null;const g=d.g.firstElementChild.lastElementChild;g.innerHTML=`<g><image href="${esc(RIDE[who])}" x="-74" y="-100" width="148" height="148"/></g>`;return g.firstChild};
 // Friends: the same paper cut-outs without a marker ring
 const HAIR=['M-27 2q-4-34 27-34T27 2q-10-12-27-12T-27 2z','M-27 6q-6-38 27-38T27 6q-4-16-14-18-14 6-26 2-10 4-14 16zM-9-40a10 10 0 1 1 18 0 10 10 0 1 1-18 0z','M-30-6q2-28 30-28 26 0 28 24l14 4q0 6-8 6z','M-30 8q-8-12 0-18-2-12 10-14 4-12 16-8 10-6 18 4 12 0 12 12 8 8 2 20l-8-2q2-14-6-16-18 4-30-2-8 6-6 18z','M-30 34Q-34-34 0-34T30 34H20Q26-6 10-16-12-4-20-8-22 10-20 34z'];
 const friend=(i,x,y,r=27)=>{const g=add(`<g class="friend" transform="scale(${r/36})"><circle cx="2" cy="4" r="42" fill="#0002"/><circle r="42" fill="#fff"/><ellipse cy="5" rx="25" ry="28" fill="${['#cfcfc9','#bdbdb6','#dadad5','#b0b0a9','#c6c6c0'][i%5]}"/><path d="${HAIR[i%5]}" fill="${['#4a4a46','#1d1d1a','#77776f','#1d1d1a','#4a4a46'][i%5]}"/><g class="eyes"><ellipse class="eye" cx="-9" cy="6" rx="3.4" ry="4.6" style="animation-delay:-${i*.8}s"/><ellipse class="eye" cx="9" cy="6" rx="3.4" ry="4.6" style="animation-delay:-${i*.8}s"/></g><path d="${i%2?'M-8 20q8 6 16 0':'M-6 21h12'}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g>`),eyes=g.querySelector('.eyes');
@@ -159,13 +162,13 @@ pack(t){let tick=()=>{};S.pick.extra=false;loop((d,n)=>tick(d,n));
   // Both of you on the bike. Riders sit between the far side and the frame.
   const ride=(x,{her=true,coat=false,bag=false}={})=>{const g=add(''),o={g,x,roll:0};
     if(bag)add(`<g transform="translate(-88 -36) scale(.62)">${THING.bag}</g>`,g);
-    const back=add(`<g${her?'':' style="display:none"'}><path d="M-62-6Q-60-44-44-44T-22-6z" fill="${coat?'var(--ink)':'var(--you)'}" stroke="#fff" stroke-width="9" paint-order="stroke"/></g>`,g).firstChild;
-    add('<path d="M-22-6Q-12-50 6-50T24-6z" fill="#4a4a46" stroke="#fff" stroke-width="9" paint-order="stroke"/>',g);add(BIKE,g);
+    const back=add(`<g${her?'':' style="display:none"'}><path d="M-62-6Q-60-44-44-44T-22-6z" fill="${coat?'#6f6d6b':'var(--you)'}" stroke="#fff" stroke-width="9" paint-order="stroke"/></g>`,g).firstChild;
+    add('<path d="M-22-6Q-12-50 6-50T24-6z" fill="#a08f7c" stroke="#fff" stroke-width="9" paint-order="stroke"/>',g);add(BIKE,g);
     const leg=add(`<g${her?'':' style="display:none"'}><path d="M-34-8q18 4 12 32" fill="none" stroke="#d6d6d0" stroke-width="9" stroke-linecap="round"/>${coat?'<path d="M-29 16h13v10q12 2 12 10h-25z" fill="var(--ink)"/>':'<path d="M-28 22q14 0 26 14h-12l-10-6v12h-4z" fill="#e3261b"/>'}</g>`,g).firstChild;
-    add('<path d="M14-38Q24-26 34-38" fill="none" stroke="#4a4a46" stroke-width="10" stroke-linecap="round"/>',g);
-    o.you=dot('you',-46,-66,24,g);o.me=dot('me',8,-76,25,g);if(!her)o.you.g.style.display='none';
+    add('<path d="M14-38Q24-26 34-38" fill="none" stroke="#a08f7c" stroke-width="10" stroke-linecap="round"/>',g);
+    o.you=dot('you',-50,-66,24,g);o.me=dot('me',8,-76,25,g);const heads=[helmet(o.you,'you'),helmet(o.me,'me')];if(!her)o.you.g.style.display='none';
     o.seat=()=>[back,leg,o.you.g].forEach(e=>e.style.display='');o.wheels=g.querySelectorAll('.wheel');
-    o.put=(nx,bump=0)=>{o.x=nx;g.setAttribute('transform',`translate(${nx} ${298-bump})`);o.wheels.forEach(e=>e.setAttribute('transform',`rotate(${o.roll})`))};o.put(x);return o};
+    o.put=(nx,bump=0)=>{o.x=nx;g.setAttribute('transform',`translate(${nx} ${298-bump})`);o.wheels.forEach(e=>e.setAttribute('transform',`rotate(${o.roll})`));heads.forEach((e,i)=>e&&e.setAttribute('transform',`rotate(${bump*(i?1.1:-1.4)+(i?1:-3)} 0 45)`))};o.put(x);return o};
   // Town on the left, wilderness on the right
   const land=(town=true)=>{const far=add(''),near=add(''),span=2500,from=town?1330:-200;
     for(let x=town?900:-300;x<span+W;x+=330)add(`<path d="M${x-40} 354 ${x+130} ${170+x%3*24}l70 66 60-52 170 ${120}z" fill="${x%2?'#c4c4be':'#d6d6d0'}"/>`,far);
@@ -186,7 +189,7 @@ pack(t){let tick=()=>{};S.pick.extra=false;loop((d,n)=>tick(d,n));
       txt.setAttribute('x',clamp(bike.x-20,120,W-120));if(!done)txt.textContent=t.thoughts[Math.min(t.thoughts.length-1,Math.floor(s/end*t.thoughts.length))];
       if(v>120&&n>next){next=n+.22;blip(74+v*.08,.1);if(!calm){const p=add('<circle r="7" fill="#b0b0a9"/>',puffs);p.animate([{transform:`translate(${bike.x-86}px,326px)`,opacity:.9},{transform:`translate(${bike.x-170}px,300px) scale(2)`,opacity:0}],{duration:600}).onfinish=()=>p.remove()}}
       if(s>=end&&!done){done=true;say(t.arrive);txt.textContent=t.cold;blip(170,.3)}
-      if(done){cold+=d;bike.you.put(-46+(calm?0:Math.sin(n*48)*2.4),-66);if(cold>2.8){tick=()=>{};repack()}}}};
+      if(done){cold+=d;bike.you.put(-50+(calm?0:Math.sin(n*48)*2.4),-66);if(cold>2.8){tick=()=>{};repack()}}}};
 
   const repack=()=>{board();say(t.repack);const wide=W>700,k=wide?1:.84,bx=W/2,by=wide?300:312;let shake=0,quiet=0;S.pick.extra=false;const left=new Set(t.items.filter(i=>i.need).map(i=>i.id));let over=false;
     const bag=add('');add('<path d="M-86-50q86-26 172 0v30H-86z" fill="#4a4a46"/><path d="M-34-62q0-46 34-46t34 46" fill="none" stroke="var(--ink)" stroke-width="10"/>',bag);const inside=add('',bag);

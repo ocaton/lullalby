@@ -5,7 +5,7 @@ const CONTENT = {
   // 'YYYY-MM' works; 'YYYY-MM-DD' turns the big number at the end into days.
   met: '2024-03', // first photo in the pile is this month
   // Cut-out face photos for the two of you, for example 'photos/me.png'. Empty means a drawing.
-  faces: { me: '', you: '' },
+  faces: { me: '', you: '', ride: { me: '', you: '' } },
   // The order she plays in. Remove a name to drop that chapter.
   order: ['pick', 'meet', 'clean', 'date', 'pack', 'grade', 'rain', 'official', 'find', 'favs', 'trip', 'friday', 'noodle', 'pile', 'hold'],
   pick: { title: 'Our first year', say: 'I kept everything. Pick a marker and I’ll show you.' },
