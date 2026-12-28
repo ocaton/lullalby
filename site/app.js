@@ -129,42 +129,40 @@ rain(t){board();let x=W*.25,y=190,dry=0,over=false;const top='M-92 0Q-86-74 0-74
     [me,you].forEach((o,i)=>{o.put(c+(i?gap:-gap)+(wet[i]&&!over?Math.sin(n*60)*2.5:0),344-Math.abs(Math.sin(n*5+i))*6).look(x,y)});
     let s='';for(const p of drops){p.y+=p.v*d;const hit=Math.abs(p.x-x)<90&&p.y>y-70+Math.abs(p.x-x)*.5&&p.y<y+30;if(p.y>H+40||hit){p.y=-20-Math.random()*60;p.x=Math.random()*W}s+=`M${p.x} ${p.y}v14`}rn.setAttribute('d',s)})},
 
-clean(t){board();const nw=Math.min(W-28,600),nh=168,nx=W/2-nw/2,ny=8,cols=nw>450?7:5,rows=3;
+clean(t){board();const nw=Math.min(W-28,600),nh=168,nx=W/2-nw/2,ny=8,cols=nw>450?4:3,rows=2;
   add(`<g transform="rotate(-1.2 ${W/2} 90)"><rect x="${nx+4}" y="${ny+7}" width="${nw}" height="${nh}" fill="#0002"/><rect x="${nx}" y="${ny}" width="${nw}" height="${nh}" fill="#fff"/></g>`);
   // Lay the reply out word by word, so each word shows once the prints over it are gone
   const size=nw>450?54:43,words=t.reply.split(' ').map(w=>{const e=add(`<text style="font-size:${size}px;stroke:none">${esc(w)}</text>`).firstChild;return{e,w:e.getComputedTextLength()}}),lines=[[]];let run=0;
   words.forEach(o=>{if(run+o.w>nw-50){lines.push([]);run=0}lines[lines.length-1].push(o);run+=o.w+13});
   lines.forEach((l,i)=>{let x=W/2-(l.reduce((s,o)=>s+o.w+13,-13))/2;const y=ny+nh/2+size*.3+(i-(lines.length-1)/2)*size*.98;l.forEach(o=>{o.x=x+o.w/2;o.y=y-size*.3;o.e.setAttribute('x',x);o.e.setAttribute('y',y);o.e.style.opacity=0;x+=o.w+13})});
-  const layer=add(''),mark=(x,y)=>{const g=add(PAW,layer),o={g,x,y,h:1,on:false,r:Math.random()*50-25};g.setAttribute('transform',`translate(${x} ${y}) rotate(${o.r+20})`);g.style.opacity=0;return o};
-  let prints=[];for(let i=0;i<cols*rows;i++){const c=i%cols,r=Math.floor(i/cols);prints.push(mark(nx+nw*(c+.5)/cols+(r%2?9:-9),ny+nh*(r+.5)/rows+(c%2?5:-5)))}
-  const total=prints.length;let sx=nw>450?W/2+220:W-50,sy=nw>450?290:352,over=false,again=true,hop=0,bubble=0,clock=calm?9:0;
+  const layer=add(''),mark=(x,y)=>{const g=add(PAW,layer),o={g,x,y,h:1,on:false,r:Math.random()*50-25};g.setAttribute('transform',`translate(${x} ${y}) rotate(${o.r+20}) scale(1.55)`);g.style.opacity=0;return o};
+  let prints=[];for(let i=0;i<cols*rows;i++){const c=i%cols,r=Math.floor(i/cols);prints.push(mark(nx+nw*(c+.5)/cols+(r%2?12:-12),ny+nh*(r+.5)/rows+(c%2?4:-4)))}
+  const total=prints.length;let sx=nw>450?W/2+220:W-50,sy=nw>450?290:352,over=false,bubble=0,clock=calm?9:0;
   const pad=add(`<rect x="${nx-10}" y="0" width="${nw+20}" height="${nh+30}" fill="transparent" class="press"/>`).firstChild,cat=add(CAT),legs=[...cat.querySelectorAll('.leg')],tail=cat.querySelector('.tail'),lids=cat.querySelector('.lids'),txt=add('<text text-anchor="middle"></text>').firstChild,
   cloth=add('<rect x="-40" y="-34" width="80" height="68" fill="transparent"/><path d="M-32-22q16-8 32 0t32 0l3 42q-17 9-34 1t-34 1z" fill="var(--you)" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/><path d="M-20-12l2 26M0-11v26M20-12l-1 26" stroke="var(--eye)" stroke-width="3" opacity=".45"/>');
   const talk=s=>{txt.textContent=s;bubble=2.4};
-  const move=(x,y)=>{x=clamp(x,24,W-24);y=clamp(y,16,H-20);const l=Math.hypot(x-sx,y-sy);sx=x;sy=y;if(over||clock<2.2)return;
-    prints.forEach(p=>{if(Math.hypot(p.x-x,p.y-y)<44)p.h-=Math.min(.5,l/85)});const n=prints.length;prints=prints.filter(p=>{if(p.h>0)return true;p.g.remove();return false});if(prints.length<n)blip(420+(total-prints.length)*18,.07);
-    if(again&&prints.length<total*.45){again=false;hop=.8;blip(180,.2);talk(t.cat[1]);setTimeout(()=>{if(over||!pad.isConnected)return;[-1,0,1].forEach(i=>{const p=mark(W/2+i*62,ny+nh/2+(i?-16:22));p.on=true;prints.push(p)})},calm?0:330)}
-    else if(!prints.length&&hop<=0&&!again){over=true;confetti(W/2,90);talk(t.cat[2]);win(t.done,t.next)}};
+  const move=(x,y)=>{x=clamp(x,24,W-24);y=clamp(y,16,H-20);const l=Math.hypot(x-sx,y-sy);sx=x;sy=y;if(over||clock<1.5)return;
+    prints.forEach(p=>{if(Math.hypot(p.x-x,p.y-y)<72)p.h-=l/50});const n=prints.length;prints=prints.filter(p=>{if(p.h>0)return true;p.g.remove();return false});if(prints.length<n)blip(420+(total-prints.length)*45,.09);
+    if(!prints.length){over=true;confetti(W/2,90);talk(t.cat[1]);win(t.done,t.next)}};
   drag(cloth,'Cloth, rub the paw prints away',()=>[sx,sy],move);
   let rub=false;pad.addEventListener('pointerdown',e=>{rub=true;try{pad.setPointerCapture(e.pointerId)}catch{}move(...at(e));e.preventDefault()});pad.addEventListener('pointermove',e=>{if(rub)move(...at(e))});['pointerup','pointercancel'].forEach(k=>pad.addEventListener(k,()=>rub=false));
-  let was=0;loop((d,n)=>{clock+=d;hop=Math.max(0,hop-d);bubble-=d;if(bubble<0)txt.textContent='';
-    let x,y,walk=true,flip=1;if(clock<2.2){x=lerp(-110,W+110,clock/2.2);y=98}else if(clock<3.6){x=lerp(W+110,W/2-20,1-(1-(clock-2.2)/1.4)**2);y=304;flip=-1}else{x=W/2-20;y=322;walk=false;flip=-1}
+  let was=0;loop((d,n)=>{clock+=d;bubble-=d;if(bubble<0)txt.textContent='';
+    let x,y,walk=true,flip=1;if(clock<1.5){x=lerp(-110,W+110,clock/1.5);y=98}else if(clock<2.5){x=lerp(W+110,W/2-20,1-(2.5-clock)**2);y=304;flip=-1}else{x=W/2-20;y=322;walk=false;flip=-1}
     if(!walk&&was)talk(t.cat[0]);was=walk;
-    prints.forEach(p=>{if(!p.on&&(clock>=2.2||x>p.x+10)){p.on=true}p.g.style.opacity=p.on?clamp(p.h,0,1):0});
-    words.forEach(o=>{const m=prints.reduce((a,p)=>Math.abs(p.x-o.x)<o.w/2+16&&Math.abs(p.y-o.y)<44?Math.max(a,p.h):a,0);o.e.style.opacity=clock<2.2?0:clamp(1-m*1.3,0,1)});
-    const j=hop?Math.sin((.8-hop)/.8*Math.PI):0;y-=j*175;legs.forEach((l,i)=>{l.style.display=walk||j?'':'none';l.setAttribute('transform',`rotate(${walk?Math.sin(n*13+i*1.7)*24:0} ${l.dataset.x} 26)`)});
-    tail.setAttribute('transform',`rotate(${Math.sin(n*(walk?6:2))*(walk?9:14)} -58 14)`);lids.setAttribute('transform',`translate(0 ${walk||j||over?-5:Math.sin(n*.9)*1.5})`);
+    prints.forEach(p=>{if(!p.on&&(clock>=1.5||x>p.x+10)){p.on=true}p.g.style.opacity=p.on?clamp(p.h,0,1):0});
+    words.forEach(o=>{const m=prints.reduce((a,p)=>Math.abs(p.x-o.x)<o.w/2+48&&Math.abs(p.y-o.y)<64?Math.max(a,p.h):a,0);o.e.style.opacity=clock<1.5?0:clamp(1-m*1.3,0,1)});
+    legs.forEach((l,i)=>{l.style.display=walk?'':'none';l.setAttribute('transform',`rotate(${walk?Math.sin(n*13+i*1.7)*24:0} ${l.dataset.x} 26)`)});
+    tail.setAttribute('transform',`rotate(${Math.sin(n*(walk?6:2))*(walk?9:14)} -58 14)`);lids.setAttribute('transform',`translate(0 ${walk||over?-5:Math.sin(n*.9)*1.5})`);
     cat.setAttribute('transform',`translate(${x} ${y+(walk?-Math.abs(Math.sin(n*13))*5:0)}) scale(${flip*1.05} ${1.05+(walk?0:Math.sin(n*2.2)*.018)})`);txt.setAttribute('x',clamp(x,120,W-120));txt.setAttribute('y',y-74);cloth.setAttribute('transform',`translate(${sx} ${sy}) rotate(${Math.sin(sx*.09)*9})`)})},
 
-pack(t){let tick=()=>{};S.pick.extra=false;loop((d,n)=>tick(d,n));
+pack(t){let tick=()=>{};loop((d,n)=>tick(d,n));
   const words=(x,y)=>{const e=add('<text text-anchor="middle"></text>').firstChild;e.setAttribute('x',x);e.setAttribute('y',y);return e};
   const ground=()=>add(`<path d="M0 354H${W}" stroke="var(--ink)" stroke-width="5"/>`);
   // Both of you on the bike. Riders sit between the far side and the frame.
-  const ride=(x,{her=true,coat=false,bag=false}={})=>{const g=add(''),o={g,x,roll:0};
-    if(bag)add(`<g transform="translate(-88 -36) scale(.62)">${THING.bag}</g>`,g);
-    const back=add(`<g${her?'':' style="display:none"'}><path d="M-62-6Q-60-44-44-44T-22-6z" fill="${coat?'#6f6d6b':'var(--you)'}" stroke="#fff" stroke-width="9" paint-order="stroke"/></g>`,g).firstChild;
+  const ride=(x,{her=true}={})=>{const g=add(''),o={g,x,roll:0};
+    const back=add(`<g${her?'':' style="display:none"'}><path d="M-62-6Q-60-44-44-44T-22-6z" fill="var(--you)" stroke="#fff" stroke-width="9" paint-order="stroke"/></g>`,g).firstChild;
     add('<path d="M-22-6Q-12-50 6-50T24-6z" fill="#a08f7c" stroke="#fff" stroke-width="9" paint-order="stroke"/>',g);add(BIKE,g);
-    const leg=add(`<g${her?'':' style="display:none"'}><path d="M-34-8q18 4 12 32" fill="none" stroke="#d6d6d0" stroke-width="9" stroke-linecap="round"/>${coat?'<path d="M-29 16h13v10q12 2 12 10h-25z" fill="var(--ink)"/>':'<path d="M-28 22q14 0 26 14h-12l-10-6v12h-4z" fill="#e3261b"/>'}</g>`,g).firstChild;
+    const leg=add(`<g${her?'':' style="display:none"'}><path d="M-34-8q18 4 12 32" fill="none" stroke="#d6d6d0" stroke-width="9" stroke-linecap="round"/><path d="M-28 22q14 0 26 14h-12l-10-6v12h-4z" fill="#e3261b"/></g>`,g).firstChild;
     add('<path d="M14-38Q24-26 34-38" fill="none" stroke="#a08f7c" stroke-width="10" stroke-linecap="round"/>',g);
     o.you=dot('you',-50,-66,24,g);o.me=dot('me',8,-76,25,g);const heads=[helmet(o.you,'you'),helmet(o.me,'me')];if(!her)o.you.g.style.display='none';
     o.seat=()=>[back,leg,o.you.g].forEach(e=>e.style.display='');o.wheels=g.querySelectorAll('.wheel');
@@ -183,27 +181,13 @@ pack(t){let tick=()=>{};S.pick.extra=false;loop((d,n)=>tick(d,n));
     drag(you.g,'You, in heels',()=>[you.x,you.y],(x,y)=>{if(on)return;you.put(clamp(x,40,W-40),clamp(y,44,204));txt.setAttribute('x',clamp(you.x+10,116,W-116));txt.setAttribute('y',Math.max(28,you.y-58));hop()});
     tick=(d,n)=>{bike.me.look(you.x-bike.x,you.y-298);you.look(bike.x,220);if(!on)bike.put(bike.x,Math.abs(Math.sin(n*22))*1.2)}};
 
-  const out=x0=>{board();const move=land();move(0);ground();const bike=ride(x0),txt=words(x0,150),end=2150,puffs=add('');let s=0,v=0,hold=false,done=false,cold=0,next=0;say(t.ride);
+  const out=x0=>{board();const move=land();move(0);ground();const bike=ride(x0),txt=words(x0,150),end=2150,puffs=add('');let s=0,v=0,hold=false,done=false,since=0,won=false,next=0;say(t.ride);
     press(add(`<rect width="${W}" height="${H}" fill="transparent"/>`),'Hold to ride',()=>{hold=true},()=>{hold=false});
-    tick=(d,n)=>{v=lerp(v,hold&&!done?560:0,done?.12:.06);s=Math.min(end,s+v*d);move(s);bike.roll+=v*d*2.1;const c=W/2+24;bike.put(lerp(bike.x,s>20?c:bike.x,.04),v>40?Math.abs(Math.sin(n*17))*3:0);bike.me.look(400,0);bike.you.look(done?-90:400,done?90:0);
-      txt.setAttribute('x',clamp(bike.x-20,120,W-120));if(!done)txt.textContent=t.thoughts[Math.min(t.thoughts.length-1,Math.floor(s/end*t.thoughts.length))];
+    tick=(d,n)=>{v=lerp(v,hold&&!done?560:0,done?.12:.06);s=Math.min(end,s+v*d);move(s);bike.roll+=v*d*2.1;const c=W/2+24;bike.put(lerp(bike.x,s>20?c:bike.x,.04),v>40?Math.abs(Math.sin(n*17))*3:0);bike.me.look(400,0);bike.you.look(400,0);
+      if(!done){txt.setAttribute('x',clamp(bike.x-20,120,W-120));txt.textContent=t.thoughts[Math.min(t.thoughts.length-1,Math.floor(s/end*t.thoughts.length))]}
       if(v>120&&n>next){next=n+.22;blip(74+v*.08,.1);if(!calm){const p=add('<circle r="7" fill="#b0b0a9"/>',puffs);p.animate([{transform:`translate(${bike.x-86}px,326px)`,opacity:.9},{transform:`translate(${bike.x-170}px,300px) scale(2)`,opacity:0}],{duration:600}).onfinish=()=>p.remove()}}
-      if(s>=end&&!done){done=true;say(t.arrive);txt.textContent=t.cold;blip(170,.3)}
-      if(done){cold+=d;bike.you.put(-50+(calm?0:Math.sin(n*48)*2.4),-66);if(cold>2.8){tick=()=>{};repack()}}}};
-
-  const repack=()=>{board();say(t.repack);const wide=W>700,k=wide?1:.84,bx=W/2,by=wide?300:312;let shake=0,quiet=0;S.pick.extra=false;const left=new Set(t.items.filter(i=>i.need).map(i=>i.id));let over=false;
-    const bag=add('');add('<path d="M-86-50q86-26 172 0v30H-86z" fill="#4a4a46"/><path d="M-34-62q0-46 34-46t34 46" fill="none" stroke="var(--ink)" stroke-width="10"/>',bag);const inside=add('',bag);
-    add('<path d="M-88-40H88l12 122q1 18-18 18H-82q-19 0-18-18z" fill="var(--you)" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/><rect x="-54" y="12" width="108" height="62" rx="8" fill="none" stroke="var(--eye)" stroke-width="4"/><path d="M-54 32h108" stroke="var(--eye)" stroke-width="4"/>',bag);
-    const side=wide?205:bx-42,you=dot('you',bx-side,338,wide?36:30),me=dot('me',bx+side,338,wide?36:30),hers=words(wide?you.x:Math.max(you.x,62),wide?284:290),his=words(wide?me.x:Math.min(me.x,W-50),wide?284:290),quip=words(bx,168);his.textContent=t.sorry;
-    const mood=()=>{const m=t.needs.find(q=>t.items.some(i=>i.need==q.id&&left.has(i.id)));hers.textContent=m?m.say:t.ready;return m};mood();
-    t.items.forEach((it,i)=>{const c=t.items.length,u=i/(c-1)*2-1,hx=wide?bx+u*Math.min(W/2-60,430):W*(i%4+.5)/4,hy=wide?236-Math.sqrt(1-u*u)*180:46+Math.floor(i/4)*106,g=add(`<rect x="-42" y="-46" width="84" height="104" fill="transparent"/>${THING[it.id]}<text y="60" text-anchor="middle" style="font-size:25px">${esc(it.label)}</text>`);let x=hx,y=hy,inb=false;const put=()=>g.setAttribute('transform',`translate(${x} ${y}) scale(${k})`);put();
-      drag(g,it.label+', drag into the bag',()=>[x,y],(p,q)=>{if(inb)return;x=clamp(p,30,W-30);y=clamp(q,30,H-30);put()},key=>{if(inb||over)return;if(Math.abs(x-bx)<100&&y>206){inb=true;g.querySelector('text').remove();g.classList.remove('grab');g.removeAttribute('tabindex');inside.append(g);g.setAttribute('transform',`translate(${(i-(c-1)/2)*17} -58) rotate(${(i-(c-1)/2)*5}) scale(.86)`);
-        if(!it.need){shake=.7;quiet=2.2;if(wide)quip.textContent=it.quip;else say(it.quip);blip(160,.2);if(it.id=='heels')S.pick.extra=true}else{left.delete(it.id);blip(420+(6-left.size)*70,.12);if(!mood()){over=true;his.textContent='';confetti(bx,220);tune();setTimeout(()=>{if(bag.isConnected)again()},calm?500:1100)}}}else if(!key){x=hx;y=hy;put()}})});
-    tick=(d,n)=>{shake=Math.max(0,shake-d);if(quiet>0&&(quiet-=d)<=0){quip.textContent='';if(!wide)say(t.repack)}bag.setAttribute('transform',`translate(${bx+(shake?Math.sin(n*60)*9*shake:0)} ${by}) rotate(${shake?Math.sin(n*45)*5*shake:0}) scale(${wide?1:.86})`);const m=t.needs[0],cold=t.items.some(i=>i.need==m.id&&left.has(i.id));
-      you.put(bx-side+(cold&&!calm?Math.sin(n*48)*2:0),338-(over?Math.abs(Math.sin(n*8))*12:0)).look(bx,180);me.put(bx+side,338-(over?Math.abs(Math.sin(n*8+1))*12:0)).look(you.x,you.y)}};
-
-  const again=()=>{board();const move=land(false);ground();const bike=ride(W/2+24,{coat:true,bag:true}),hers=words(W/2-70,150),his=words(W/2+80,150);let s=0,q=0;win(t.done,t.next);
-    tick=(d,n)=>{q+=d;const v=calm?0:190;s=(s+v*d)%1760;move(s);bike.roll+=v*d*2.1;bike.put(bike.x,v?Math.abs(Math.sin(n*12))*2.5:0);bike.me.look(q>2?-300:300,0);bike.you.look(300,0);hers.textContent=q>.6&&q<2.6?t.pretty[0]:'';his.textContent=q>2.6?t.pretty[1]:''}};
+      if(s>=end&&!done){done=true;say(t.arrive);blip(170,.3)}
+      if(done){since+=d;const i=Math.min(t.talk.length-1,Math.floor(since/1.7)),[who,line]=t.talk[i];bike.you.put(-50+(i||calm?0:Math.sin(n*48)*2.4),-66);txt.textContent=line;txt.setAttribute('x',clamp(bike.x+(who=='me'?44:-64),126,W-126));if(!won&&since>4){won=true;confetti(bike.x,230);win(t.done,t.next)}}}};
   dressed()},
 
 grade(t){board();const wide=W>620,me=wide&&dot('me',W/2-250,250,44),you=wide&&dot('you',W/2+250,250,44),n=document.createElement('div');n.className='ask grade';let over=false;
@@ -273,7 +257,7 @@ end(){const lab=(q,v)=>(C[q].options.find(o=>o.id==v)||C[q].options[0]).recap,[y
   <section class="stats"><div><b>${since}</b><p>${d?'days':'months'} since I met you</p></div>${C.counts.map(([n,l])=>`<div><b>${esc(n)}</b><p>${esc(l)}</p></div>`).join('')}</section>
   <section><h2>The whole year</h2><div class="sheet">${C.months.map((o,i)=>`<figure class="photo" style="rotate:${[-3,2,-1,4,-4,1.5][i%6]}deg"><i class="tape"></i>${pic(o)}<figcaption><b>${esc(o.title)}</b>${when(i)}</figcaption></figure>`).join('')}<figure class="photo" style="rotate:-2deg"><i class="tape"></i><div class="blank"></div><figcaption><b>${esc(C.blank)}</b></figcaption></figure></div></section>
   <section><h2>${esc(C.next.say)}</h2><div class="asks" id="asks">${C.next.options.map((o,i)=>`<button data-i="${i}" aria-pressed="${S.pick.next===i}">${esc(o)}</button>`).join('')}</div><p class="reply" id="reply" aria-live="polite">${S.pick.next>=0?esc(C.next.reply):''}</p>
-  <p class="path">In this version we ${esc(['date','friday'].filter(k=>C.order.includes(k)).map(k=>lab(k,S.pick[k])).filter(Boolean).join(' and ')||'took the long way')}. ${S.pick.grade?esc(C.grade.recap.replace('#',S.pick.grade)):''} ${S.pick.extra?esc(C.pack.recap):''} There are other ways it could have gone.</p><button class="go" id="again">Play it differently</button></section>`;
+  <p class="path">In this version we ${esc(['date','friday'].filter(k=>C.order.includes(k)).map(k=>lab(k,S.pick[k])).filter(Boolean).join(' and ')||'took the long way')}. ${S.pick.grade?esc(C.grade.recap.replace('#',S.pick.grade)):''} There are other ways it could have gone.</p><button class="go" id="again">Play it differently</button></section>`;
   $('end').querySelectorAll('.photo').forEach(slide);
   $('asks').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pick.next=+b.dataset.i;save();tune();$('asks').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q==b));$('reply').textContent=C.next.reply};
   $('again').onclick=()=>go(0)}
