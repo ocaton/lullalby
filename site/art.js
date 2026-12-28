@@ -50,10 +50,18 @@ dalle:r(-24,-22,48,56,'#fff',9)+[[-11,20],[3,22],[14,15],[-13,4],[0,8],[13,1]].m
 pork:p('M-30 6Q-34-24-4-26 30-28 32 0 32 26 4 28-26 28-30 6z','#9c4a2c')+p('M-22 6q-4-22 18-24 26-2 28 18 0 20-20 21-24 0-26-15z','#c97b55')+c(6,0,7,'#fff'),
 peas:p('M-36-8Q0 34 36-8 34 30 0 32-34 30-36-8z','#0d8a3a')+[-18,-6,6,18].map((x,i)=>c(x,[2,8,8,2][i],8,'#38d671')).join('')
 };
-// The new bike, facing right, wheels on y=54
-const wheel=x=>`<g transform="translate(${x} 28)"><circle r="31" fill="#fff"/><g class="wheel">`+c(0,0,26,D)+c(0,0,16,P)+l('M-14 0h28M0-14v28',D,3)+c(0,0,5,D)+'</g></g>';
-const BIKE=wheel(-62)+wheel(66)+`<path d="M-84-14h54l12 8 20-22h34l14 8 14 48-10 4-16-34-16 30h-44l-16-22-44-6z" fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round"/>`+
-l('M50-26 66 28M-62 28l30-22',D,7)+p('M-84-14q26-4 54 0l8 8v8h-34q-24-2-28-16z',D)+p('M-22-4Q-10-28 14-28t30 12Q34 0 14 2h-34z','#ffd91a')+r(-22,4,40,24,'#6b6b64',6)+l('M-16 11h28M-16 18h28',W,2.5)+l('M4 28h-50l-34 2','#a5a59e',8)+l('M50-26 40-40l-12 0',D,6)+c(58,-24,9,W)+c(58,-24,9,'#ffd91a')+c(58,-24,4,W);
+// The new bike, facing right, wheels on y=54: khaki tank with a white stripe, chunky tyres, high exhaust
+const K='#66734a',G='#a5a59e';
+const wheel=(x,q)=>`<g transform="translate(${x} ${54-q})"><circle r="${q+5}" fill="#fff"/><g class="wheel"><circle r="${q-2}" fill="none" stroke="${D}" stroke-width="5" stroke-dasharray="6 3.4"/>`+c(0,0,q-2.5,D)+c(0,0,q-9,P)+[0,72,144,216,288].map(d=>`<path d="M0 0V${9-q}" stroke="${D}" stroke-width="4" transform="rotate(${d})"/>`).join('')+c(0,0,6,D)+c(0,0,2.5,G)+'</g></g>';
+const BIKE=wheel(-64,26)+wheel(72,29)+`<path d="M-88-20h58l14 4 16-18h30l8-14 14 4 14 14 4 14-6 10 12 40-14 2-20-36-10 40h-52l-14-18-44-10z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>`+
+l('M-64 28-18 22',D,7)+l('M-34-6-50 20','#6b6b64',6)+l('M-34-6-50 20',W,1.5)+
+l('M50-30 72 25',D,8)+l('M55-18 61-2','#6b6b64',10)+l('M44 3q24-20 56 2',D,6)+
+p('M-22 0h48l-4 30-12 8h-28l-8-12z','#4a4a46')+l('M-6 5h26M-6 10h25M-6 15h24',G,2.5)+c(-4,25,9,G)+c(-4,25,4.5,'#4a4a46')+l('M30 4 24 34-14 42',G,5)+
+p('M-38-10h22l-2 16h-16z',D)+p('M-92-22q22-7 42-3l2 10h-34q-8-1-10-7z',D)+p('M-49-19q16 1 28 8l2 6h-26q-6-4-4-14z','#2b2b28')+l('M-88-12-96-2',D,5)+r(-96,-20,7,6,'#e3261b',2)+
+p('M-24-4Q-16-31 12-32t34 14Q38 0 18 2h-36z',K)+p('M-22-10Q4-24 45-19L42-11Q8-15-23-4z',W)+l('M8-33h9',D,4)+
+l('M22 6q12 12 0 17-14 4-30-6l-22-7',G,6)+`<g transform="rotate(14 -34 8)">`+r(-80,2,48,14,D,6)+r(-70,5,26,3,G,1.5)+c(-80,6,3.5,G)+c(-80,12,3.5,G)+'</g>'+
+l('M48-30 38-46H26',D,5)+l('M42-39 30-39',G,3)+p('M24-52q16-6 24 6l-5 7q-6-8-19-6z',D)+
+c(62,-28,12,D)+c(63,-28,9,'#ffe27a')+l('M57-34v12M63-37v18M69-34v12',D,2.2);
 const TREE=(x,s,f)=>`<g transform="translate(${x} 352) scale(${s})">`+r(-6,-26,12,28,'#5b4636')+`<path d="M0-170 34-112H20L50-66H28L62-18H-62L-28-66H-50L-20-112H-34z" fill="${f}" stroke="#fff" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/></g>`;
 const HOUSE=(x,w,h,f,sign)=>r(x-5,347-h,w+10,h+6,W)+r(x,352-h,w,h,f)+[...Array(Math.max(1,Math.floor((h-70)/44)))].map((_,j)=>[...Array(Math.floor(w/42))].map((_,i)=>r(x+14+i*42,366-h+j*44,20,24,j%2^i%2?'#ffd91a':W)).join('')).join('')+r(x+w/2-13,304,26,48,D)+(sign?`<path d="M${x-8} 300h${w+16}l-8-26H${x}z" fill="var(--you)" stroke="#fff" stroke-width="6" paint-order="stroke"/><text x="${x+w/2}" y="264" text-anchor="middle">${sign}</text>`:'');
 const PAW='<g fill="#5b4636"><path d="M0 24q-17 0-17-12 0-7 7-12 5-6 10-6t10 6q7 5 7 12 0 12-17 12z"/><ellipse cx="-19" cy="-7" rx="6.5" ry="9" transform="rotate(-22 -19 -7)"/><ellipse cx="-7" cy="-18" rx="6.5" ry="9.5" transform="rotate(-8 -7 -18)"/><ellipse cx="7" cy="-18" rx="6.5" ry="9.5" transform="rotate(8 7 -18)"/><ellipse cx="19" cy="-7" rx="6.5" ry="9" transform="rotate(22 19 -7)"/></g>';
